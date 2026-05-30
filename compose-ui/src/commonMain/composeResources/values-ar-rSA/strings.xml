@@ -1,5 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Flare</string>
     <string name="delete">حذف</string>
     <string name="done">تم</string>
     <string name="cancel">إلغاء</string>
@@ -9,7 +9,7 @@
     <string name="profile_header_toots_count">%1$s منشورات</string>
     <string name="profile_misskey_header_status_count">%1$s منشورات</string>
     <string name="profile_header_button_follow">متابعة</string>
-    <string name="profile_header_button_request_follow">Request follow</string>
+    <string name="profile_header_button_request_follow">طلب المتابعة</string>
     <string name="profile_header_button_following">يتابع</string>
     <string name="profile_header_button_requested">تم الطلب</string>
     <string name="profile_header_button_blocked">محظور</string>
@@ -345,7 +345,7 @@
     <string name="edit_rss_source">تعديل اشتراك</string>
     <string name="delete_rss_source">حذف اشتراك</string>
     <string name="rss_sources_title_label">العنوان</string>
-    <string name="rss_sources_url_label">URL</string>
+    <string name="rss_sources_url_label">رابط RSS</string>
     <string name="rss_title">الاشتراكات</string>
     <string name="empty_rss_sources">لا توجد اشتراكات</string>
     <string name="mastodon_trending_statuses">الحالات المتداولة</string>

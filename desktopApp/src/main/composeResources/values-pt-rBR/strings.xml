@@ -1,6 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Flare</string>
-    <string name="ok">OK</string>
+    <string name="ok">Certo</string>
     <string name="cancel">Cancelar</string>
     <string name="delete">Excluir</string>
     <string name="refresh">Atualizar</string>
@@ -18,7 +18,7 @@
     <string name="home_tab_bookmarks_title">Salvos</string>
     <string name="home_tab_favorite_title">Favoritos</string>
     <string name="home_tab_list_title">Listas</string>
-    <string name="home_tab_feeds_title">Feeds</string>
+    <string name="home_tab_feeds_title">Conteúdos</string>
     <string name="dm_list_title">Mensagens Diretas</string>
     <plurals name="home_timeline_new_toots">
         <item quantity="one">%1$d novo post</item>
@@ -31,7 +31,7 @@
     <string name="service_select_welcome_title">Bem-vindo ao Flare</string>
     <string name="service_select_welcome_message">Flare é um cliente de mídia social para %1$s.\nEscolha um serviço para se conectar e começar.</string>
     <string name="mastodon_login_verify_message">Verificando suas credenciais…</string>
-    <string name="profile_tab_timeline">Posts</string>
+    <string name="profile_tab_timeline">Postagens</string>
     <string name="profile_tab_timeline_with_reply">Posts e respostas</string>
     <string name="profile_tab_likes">Curtidas</string>
     <string name="profile_tab_media">Mídia</string>
@@ -110,7 +110,7 @@
     <string name="feeds_discover_feeds_created_by">Criado por %1$s</string>
     <string name="feeds_unsubscribe">Cancelar assinatura</string>
     <string name="feeds_subscribe">Assinar</string>
-    <string name="social_title">Social</string>
+    <string name="social_title">Sócio</string>
     <string name="antenna_title">Antenas</string>
     <string name="mixed_timeline_title">Mista</string>
     <string name="liked_title">Curtido</string>
@@ -137,7 +137,7 @@
     <string name="settings_appearance_subtitle">Personalizar o visual do Flare</string>
     <string name="settings_appearance_theme_group_title">Tema</string>
     <string name="settings_appearance_theme_group_subtitle">Cores, tamanho da fonte e formato do avatar</string>
-    <string name="settings_appearance_layout_group_title">Layout</string>
+    <string name="settings_appearance_layout_group_title">Disposição</string>
     <string name="settings_appearance_layout_group_subtitle">Layout da linha do tempo, navegação e ações de post</string>
     <string name="settings_appearance_display_group_title">Exibição</string>
     <string name="settings_appearance_display_group_subtitle">Data/hora, selos de origem, links e comportamento do navegador</string>
@@ -207,7 +207,7 @@
     <string name="settings_ai_config_translate_provider_deepl_use_pro_description">Usar api.deepl.com em vez do endpoint gratuito api-free.deepl.com.</string>
     <string name="settings_ai_config_translate_provider_google_cloud">Google Cloud Translation</string>
     <string name="settings_ai_config_translate_provider_google_cloud_api_key">Chave de API do Google Cloud</string>
-    <string name="settings_ai_config_translate_provider_libretranslate">LibreTranslate</string>
+    <string name="settings_ai_config_translate_provider_libretranslate">LibreTradutor</string>
     <string name="settings_ai_config_translate_provider_libretranslate_base_url">URL Base do LibreTranslate</string>
     <string name="settings_ai_config_translate_provider_libretranslate_api_key">Chave de API do LibreTranslate</string>
     <string name="settings_translation_title">Tradução</string>
@@ -281,14 +281,13 @@
     <string name="settings_about_source_code">Código-fonte</string>
     <string name="settings_about_telegram">Telegram</string>
     <string name="settings_about_telegram_description">Junte-se ao nosso grupo no Telegram</string>
-    <string name="settings_about_discord" translatable="false">Discord</string>
     <string name="settings_about_discord_description">Junte-se ao nosso servidor no Discord</string>
     <string name="settings_about_localization">Crowdin</string>
     <string name="settings_about_localization_description">Ajude-nos a traduzir o Flare</string>
     <string name="settings_privacy_policy">Política de Privacidade</string>
     <string name="users">Usuários</string>
-    <string name="hashtags">Hashtags</string>
-    <string name="statues">Posts</string>
+    <string name="hashtags">Palavras-chave</string>
+    <string name="statues">Postagens</string>
     <string name="compose_title">Escrever</string>
     <string name="compose_hint">O que está acontecendo?</string>
     <string name="compose_poll_option_hint">Opção %1$s</string>
@@ -310,7 +309,7 @@
     <string name="compose_notification_success">Post enviado</string>
     <string name="compose_notification_error">Falha ao enviar post</string>
     <string name="misskey_visibility_public">Público</string>
-    <string name="misskey_visibility_home">Home</string>
+    <string name="misskey_visibility_home">Início</string>
     <string name="misskey_visibility_followers">Seguidores</string>
     <string name="misskey_visibility_specified">Especificado</string>
     <string name="misskey_visibility_public_description">Qualquer pessoa pode ver e impulsionar este post</string>
@@ -322,7 +321,7 @@
     <string name="edit_rss_source">Editar Assinatura</string>
     <string name="delete_rss_source">Excluir Assinatura</string>
     <string name="rss_sources_title_label">Título</string>
-    <string name="rss_sources_url_label">URL</string>
+    <string name="rss_sources_url_label">URL de RSS</string>
     <string name="rss_title">Assinaturas</string>
     <string name="empty_rss_sources">Nenhuma assinatura</string>
     <string name="rss_sources_rss_hub_host_label">Host do RSSHub</string>
@@ -349,7 +348,7 @@
     <string name="tab_settings_remove">Remover</string>
     <string name="tab_settings_default">Padrão</string>
     <string name="tab_settings_list">Lista</string>
-    <string name="tab_settings_feed">Feeds</string>
+    <string name="tab_settings_feed">Conteúdos</string>
     <string name="notification_login_expired">Sessão expirada para %1$s</string>
     <string name="dm_list_empty">Nenhuma mensagem direta</string>
     <string name="dm_list_error">Falha ao carregar mensagens diretas</string>
@@ -392,7 +391,7 @@
     <string name="edit_tab_enabled_description">Incluir esta linha do tempo quando ela for usada dentro de uma linha do tempo mista ou grupo.</string>
     <string name="edit">Editar</string>
     <string name="local_history_search_placeholder">Buscar posts e perfis em cache</string>
-    <string name="local_history_search_status_title">Posts</string>
+    <string name="local_history_search_status_title">Postagens</string>
     <string name="local_history_search_user_title">Usuário</string>
     <string name="settings_storage_clear_image_cache">Limpar cache de imagens</string>
     <string name="settings_storage_clear_image_cache_description">Remover %1$s MB de imagens em cache</string>

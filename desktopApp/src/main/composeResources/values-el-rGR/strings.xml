@@ -1,14 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Flare</string>
-    <string name="ok">OK</string>
+    <string name="ok">Εντάξει</string>
     <string name="cancel">Ακύρωση</string>
     <string name="delete">Διαγραφή</string>
     <string name="refresh">Ανανέωση</string>
-
     <string name="home_compose">Σύνταξη</string>
     <string name="home_login">Σύνδεση</string>
     <string name="home_settings">Ρυθμίσεις</string>
-
     <string name="home_tab_home_title">Αρχική</string>
     <string name="home_tab_notifications_title">Ειδοποιήσεις</string>
     <string name="home_tab_me_title">Εγώ</string>
@@ -26,47 +24,38 @@
         <item quantity="one">%1$d νέα δημοσίευση</item>
         <item quantity="other">%1$d νέες δημοσιεύσεις</item>
     </plurals>
-
     <string name="navigate_back">Πίσω</string>
     <string name="service_select_instance_input_placeholder">URL διακομιστή</string>
     <string name="service_select_next_button">Επόμενο</string>
     <string name="service_select_empty_message">Δεν βρέθηκαν διακομιστές</string>
-
     <string name="service_select_welcome_title">Καλώς ήρθατε στο Flare</string>
     <string name="service_select_welcome_message">Το Flare είναι ένας πελάτης κοινωνικών δικτύων για το %1$s.\nΕπιλέξτε μια υπηρεσία για να συνδεθείτε και να ξεκινήσετε.</string>
     <string name="mastodon_login_verify_message">Επαλήθευση των στοιχείων σας…</string>
-
     <string name="profile_tab_timeline">Δημοσιεύσεις</string>
     <string name="profile_tab_timeline_with_reply">Δημοσιεύσεις και απαντήσεις</string>
     <string name="profile_tab_likes">Μου αρέσει</string>
     <string name="profile_tab_media">Πολυμέσα</string>
-
     <string name="report_title">Αναφορά</string>
     <string name="report_description">Τι συμβαίνει με αυτή τη δημοσίευση;</string>
-
     <string name="report_reason_spam_title">Ανεπιθύμητο (Spam)</string>
     <string name="report_reason_violation_title">Παράνομο ή επείγον</string>
     <string name="report_reason_misleading_title">Παραπλανητικό</string>
     <string name="report_reason_sexual_title">Ανεπιθύμητο σεξουαλικό περιεχόμενο</string>
     <string name="report_reason_rude_title">Αντικοινωνική συμπεριφορά</string>
     <string name="report_reason_other_title">Άλλο</string>
-
     <string name="report_reason_spam_description">Υπερβολικές αναφορές ή απαντήσεις</string>
     <string name="report_reason_violation_description">Σαφείς παραβιάσεις του νόμου ή των όρων χρήσης</string>
     <string name="report_reason_misleading_description">Αυτή η δημοσίευση είναι παραπλανητική</string>
     <string name="report_reason_sexual_description">Γυμνό ή πορνογραφία που δεν έχει επισημανθεί ως τέτοια</string>
     <string name="report_reason_rude_description">Παρενόχληση, τρολάρισμα ή μισαλλοδοξία</string>
     <string name="report_reason_other_description">Ένα ζήτημα που δεν περιλαμβάνεται σε αυτές τις επιλογές</string>
-
     <string name="delete_status_title">Διαγραφή</string>
     <string name="delete_status_message">Διαγραφή αυτής της δημοσίευσης;</string>
     <string name="compose_close_confirm_title">Αποθήκευση προσχεδίου;</string>
     <string name="compose_close_confirm_message">Έχετε μη αποθηκευμένες αλλαγές. Θέλετε να τις αποθηκεύσετε ως προσχέδιο πριν κλείσετε;</string>
     <string name="compose_close_discard">Απόρριψη</string>
-
     <string name="mastodon_report_title">Αναφορά</string>
     <string name="mastodon_report_description">Είστε σίγουροι ότι θέλετε να το αναφέρετε αυτό;</string>
-
     <string name="bookmark_remove">Αφαίρεση σελιδοδείκτη</string>
     <string name="bookmark_add">Προσθήκη σελιδοδείκτη</string>
     <string name="like">Μου αρέσει</string>
@@ -84,7 +73,6 @@
     <string name="status_detail_repost">Αναδημοσίευση</string>
     <string name="emoji_picker_recent">Πρόσφατα</string>
     <string name="emoji_picker_search">Αναζήτηση</string>
-
     <string name="media_show_thumbnail_list">Εμφάνιση λίστας μικρογραφιών</string>
     <string name="media_hide_thumbnail_list">Απόκρυψη λίστας μικρογραφιών</string>
     <string name="media_save">Αποθήκευση</string>
@@ -94,7 +82,6 @@
     <string name="status_share_image">Κοινοποίηση στιγμιότυπου</string>
     <string name="status_share_via_fxembed">Κοινοποίηση μέσω FxEmbed</string>
     <string name="status_share_via_fixvx">Κοινοποίηση μέσω Fixvx</string>
-
     <string name="list_add">Προσθήκη λίστας</string>
     <string name="list_edit">Επεξεργασία λίστας</string>
     <string name="list_delete">Διαγραφή λίστας</string>
@@ -118,28 +105,23 @@
     <string name="edit_list_member_remove">Αφαίρεση</string>
     <string name="list_create_description">Περιγραφή λίστας</string>
     <string name="list_create_description_hint">Περιγραφή λίστας</string>
-
     <string name="feeds_my_feeds_title">Οι ροές μου</string>
     <string name="feeds_discover_feeds_title">Ανακάλυψη ροών</string>
     <string name="feeds_discover_feeds_created_by">Δημιουργήθηκε από %1$s</string>
     <string name="feeds_unsubscribe">Κατάργηση εγγραφής</string>
     <string name="feeds_subscribe">Εγγραφή</string>
-
     <string name="social_title">Κοινωνικά</string>
-
     <string name="antenna_title">Κεραίες (Antennas)</string>
     <string name="mixed_timeline_title">Μικτή</string>
     <string name="liked_title">Μου αρέσει</string>
     <string name="all_rss_feeds_title">Όλες οι συνδρομές</string>
     <string name="posts_title">Δημοσιεύσεις</string>
-
     <string name="bluesky_login_username">Όνομα χρήστη</string>
     <string name="bluesky_login_password">Κωδικός πρόσβασης</string>
     <string name="bluesky_login_2fa">Διακριτικό 2FA</string>
     <string name="bluesky_login_oauth_button">Σύνδεση με OAuth</string>
     <string name="bluesky_login_use_password_button">Χρήση κωδικού πρόσβασης</string>
     <string name="bluesky_login_oauth_hint">Το Bluesky OAuth μπορεί να είναι ακόμα ασταθές. Εάν αντιμετωπίσετε προβλήματα, χρησιμοποιήστε τη σύνδεση με κωδικό πρόσβασης.</string>
-
     <string name="login_expired">Η συνεδρία σύνδεσης έληξε</string>
     <string name="login_expired_message">Κάντε κλικ για να συνδεθείτε ξανά</string>
     <string name="login_expired_relogin">Σύνδεση ξανά</string>
@@ -148,7 +130,6 @@
     <string name="add_account">Προσθήκη λογαριασμού</string>
     <string name="remove_account">Αφαίρεση λογαριασμού</string>
     <string name="settings_accounts_remove_confirm">Είστε σίγουροι ότι θέλετε να αφαιρέσετε τον λογαριασμό %1$s από αυτήν τη συσκευή;</string>
-
     <string name="settings_accounts_title">Λογαριασμοί</string>
     <string name="settings_appearance_title">Εμφάνιση</string>
     <string name="settings_status_appearance_title">Εμφάνιση δημοσίευσης</string>
@@ -219,17 +200,16 @@
     <string name="settings_ai_config_translate_provider">Πάροχος Μετάφρασης</string>
     <string name="settings_ai_config_translate_provider_description">Επιλέξτε ποια υπηρεσία μεταφράζει το περιεχόμενο</string>
     <string name="settings_ai_config_translate_provider_ai">AI</string>
-    <string name="settings_ai_config_translate_provider_google_web">Google Translate (Web)</string>
+    <string name="settings_ai_config_translate_provider_google_web">Μετάφραση Google (Ιστός)</string>
     <string name="settings_ai_config_translate_provider_deepl">DeepL</string>
     <string name="settings_ai_config_translate_provider_deepl_api_key">Κλειδί API DeepL</string>
     <string name="settings_ai_config_translate_provider_deepl_use_pro">Τελικό σημείο DeepL Pro</string>
     <string name="settings_ai_config_translate_provider_deepl_use_pro_description">Χρήση του api.deepl.com αντί του δωρεάν api-free.deepl.com.</string>
-    <string name="settings_ai_config_translate_provider_google_cloud">Google Cloud Translate</string>
+    <string name="settings_ai_config_translate_provider_google_cloud">Μετάφραση Google Cloud</string>
     <string name="settings_ai_config_translate_provider_google_cloud_api_key">Κλειδί API Google Cloud</string>
     <string name="settings_ai_config_translate_provider_libretranslate">LibreTranslate</string>
     <string name="settings_ai_config_translate_provider_libretranslate_base_url">Βασικό URL LibreTranslate</string>
     <string name="settings_ai_config_translate_provider_libretranslate_api_key">Κλειδί API LibreTranslate</string>
-
     <string name="settings_translation_title">Μετάφραση</string>
     <string name="settings_translation_description">Επιλέξτε υπηρεσίες μετάφρασης και συμπεριφορά αυτόματης μετάφρασης</string>
     <string name="settings_translation_auto_excluded_languages">Γλώσσες προς παράλειψη για αυτόματη μετάφραση</string>
@@ -238,7 +218,6 @@
     <string name="settings_translation_ai_test_action">Δοκιμή μετάφρασης</string>
     <string name="settings_translation_ai_test_original">Δείγμα κειμένου</string>
     <string name="settings_translation_ai_test_result">Μεταφρασμένο κείμενο</string>
-
     <string name="settings_appearance_generic">Γενικά</string>
     <string name="settings_appearance_show_compose_in_home_timeline">Εμφάνιση πλαισίου σύνταξης στο αρχικό χρονολόγιο</string>
     <string name="settings_appearance_show_compose_in_home_timeline_description">Εμφάνιση του πλαισίου σύνταξης στο πάνω μέρος του αρχικού χρονολογίου</string>
@@ -297,24 +276,18 @@
     <string name="settings_appearance_post_action_style_stretch">Πλήρες πλάτος (Stretch)</string>
     <string name="settings_appearance_absolute_timestamp">Απόλυτη χρονική σήμανση</string>
     <string name="settings_appearance_absolute_timestamp_description">Εμφάνιση ακριβών χρονικών σημάνσεων στις δημοσιεύσεις</string>
-
     <string name="settings_appearance_show_platform_logo">Εμφάνιση εικονιδίων πλατφόρμας πηγής</string>
     <string name="settings_appearance_show_platform_logo_description">Εμφάνιση από ποια πλατφόρμα προήλθε κάθε δημοσίευση</string>
-
     <string name="settings_about_source_code">Πηγαίος κώδικας</string>
     <string name="settings_about_telegram">Telegram</string>
     <string name="settings_about_telegram_description">Γίνετε μέλος στην ομάδα μας στο Telegram</string>
-    <string name="settings_about_discord" translatable="false">Discord</string>
     <string name="settings_about_discord_description">Γίνετε μέλος στον διακομιστή μας στο Discord</string>
     <string name="settings_about_localization">Crowdin</string>
     <string name="settings_about_localization_description">Βοηθήστε μας να μεταφράσουμε το Flare</string>
     <string name="settings_privacy_policy">Πολιτική Απορρήτου</string>
-
     <string name="users">Χρήστες</string>
     <string name="hashtags">Hashtags</string>
     <string name="statues">Δημοσιεύσεις</string>
-
-
     <string name="compose_title">Σύνταξη</string>
     <string name="compose_hint">Τι συμβαίνει;</string>
     <string name="compose_poll_option_hint">Επιλογή %1$s</string>
@@ -335,7 +308,6 @@
     <string name="compose_notification_progress">Αποστολή δημοσίευσης</string>
     <string name="compose_notification_success">Η δημοσίευση στάλθηκε</string>
     <string name="compose_notification_error">Αποτυχία αποστολής δημοσίευσης</string>
-
     <string name="misskey_visibility_public">Δημόσια</string>
     <string name="misskey_visibility_home">Αρχική</string>
     <string name="misskey_visibility_followers">Ακόλουθοι</string>
@@ -344,15 +316,12 @@
     <string name="misskey_visibility_home_description">Μόνο χρήστες σε αυτόν τον διακομιστή μπορούν να δουν αυτή τη δημοσίευση</string>
     <string name="misskey_visibility_followers_description">Μόνο οι ακόλουθοι μπορούν να δουν αυτή τη δημοσίευση</string>
     <string name="misskey_visibility_specified_description">Μόνο οι αναφερόμενοι χρήστες μπορούν να δουν αυτή τη δημοσίευση</string>
-
-
     <string name="rss_sources_title">Συνδρομές</string>
     <string name="add_rss_source">Προσθήκη Συνδρομής</string>
     <string name="edit_rss_source">Επεξεργασία Συνδρομής</string>
     <string name="delete_rss_source">Διαγραφή Συνδρομής</string>
-
     <string name="rss_sources_title_label">Τίτλος</string>
-    <string name="rss_sources_url_label">URL</string>
+    <string name="rss_sources_url_label">URL RSS</string>
     <string name="rss_title">Συνδρομές</string>
     <string name="empty_rss_sources">Δεν υπάρχουν συνδρομές</string>
     <string name="rss_sources_rss_hub_host_label">Διακομιστής RSSHub</string>
@@ -373,7 +342,6 @@
     <string name="mastodon_federated_timeline">Ομοσπονδιακό χρονολόγιο</string>
     <string name="mastodon_local_timeline">Τοπικό χρονολόγιο</string>
     <string name="subscription_url_hint">Επικολλήστε ένα URL ροής RSS ή ένα URL διακομιστή Mastodon</string>
-
     <string name="tab_settings_add">Προσθήκη</string>
     <string name="tab_settings_drag">Σύρσιμο</string>
     <string name="tab_settings_edit">Επεξεργασία</string>
@@ -381,9 +349,7 @@
     <string name="tab_settings_default">Προεπιλογή</string>
     <string name="tab_settings_list">Λίστα</string>
     <string name="tab_settings_feed">Ροές</string>
-
     <string name="notification_login_expired">Η σύνδεση έληξε για τον χρήστη %1$s</string>
-
     <string name="dm_list_empty">Δεν υπάρχουν άμεσα μηνύματα</string>
     <string name="dm_list_error">Αποτυχία φόρτωσης άμεσων μηνυμάτων</string>
     <string name="send">Αποστολή</string>
@@ -416,7 +382,6 @@
     <string name="tab_settings_filter_text_only">Μόνο κείμενο</string>
     <string name="tab_settings_filter_image">Εικόνες</string>
     <string name="tab_settings_filter_video">Βίντεο</string>
-
     <string name="edit_tab_title">Επεξεργασία καρτέλας</string>
     <string name="edit_tab_name">Όνομα</string>
     <string name="edit_tab_name_placeholder">Όνομα καρτέλας</string>
@@ -424,16 +389,12 @@
     <string name="edit_tab_with_avatar">Με άβαταρ</string>
     <string name="edit_tab_enabled">Εμφάνιση σε μικτά χρονολόγια</string>
     <string name="edit_tab_enabled_description">Συμπερίληψη αυτού του χρονολογίου όταν χρησιμοποιείται μέσα σε ένα μικτό χρονολόγιο ή ομάδα.</string>
-
     <string name="edit">Επεξεργασία</string>
-
     <string name="local_history_search_placeholder">Αναζήτηση σε αποθηκευμένες δημοσιεύσεις και προφίλ</string>
     <string name="local_history_search_status_title">Δημοσιεύσεις</string>
     <string name="local_history_search_user_title">Χρήστης</string>
-
     <string name="settings_storage_clear_image_cache">Καθαρισμός προσωρινής μνήμης εικόνων</string>
     <string name="settings_storage_clear_image_cache_description">Αφαίρεση %1$s MB αποθηκευμένων εικόνων</string>
-
     <string name="settings_storage_clear_database">Καθαρισμός προσωρινής βάσης δεδομένων</string>
     <string name="settings_storage_clear_database_description">Αφαίρεση %1$s αποθηκευμένων χρηστών και %2$s αποθηκευμένων δημοσιεύσεων</string>
     <string name="settings_storage_app_log">Καταγραφές εφαρμογής</string>
@@ -450,50 +411,39 @@
     <string name="draft_box_retry">Προσπάθεια ξανά</string>
     <string name="draft_box_edit">Επεξεργασία</string>
     <string name="draft_box_send">Αποστολή</string>
-
     <string name="copied_to_clipboard">Αντιγράφηκε στο πρόχειρο</string>
-
     <string name="opml_import">Εισαγωγή από OPML</string>
     <string name="opml_export">Εξαγωγή σε OPML</string>
     <string name="save_completed">Η εξαγωγή ολοκληρώθηκε</string>
-
     <string name="deeplink_account_selection_title">Επιλογή λογαριασμού</string>
     <string name="deeplink_account_selection_message">Επιλέξτε έναν λογαριασμό για να ανοίξετε αυτόν τον σύνδεσμο</string>
     <string name="deeplink_account_selection_browser">Άνοιγμα στο πρόγραμμα περιήγησης</string>
-
     <string name="block_user_title">Αποκλεισμός χρήστη</string>
     <string name="block_user_description">Είστε σίγουροι ότι θέλετε να αποκλείσετε αυτόν τον χρήστη;</string>
     <string name="unblock_user_title">Άρση αποκλεισμού χρήστη</string>
     <string name="unblock_user_description">Είστε σίγουροι ότι θέλετε να άρετε τον αποκλεισμό αυτού του χρήστη;</string>
-
     <string name="mute_user_title">Σίγαση χρήστη</string>
     <string name="mute_user_description">Είστε σίγουροι ότι θέλετε να κάνετε σίγαση σε αυτόν τον χρήστη;</string>
     <string name="unmute_user_title">Άρση σίγασης χρήστη</string>
     <string name="unmute_user_description">Είστε σίγουροι ότι θέλετε να άρετε τη σίγαση αυτού του χρήστη;</string>
-
     <string name="report_user_title">Αναφορά χρήστη</string>
     <string name="report_user_description">Είστε σίγουροι ότι θέλετε να αναφέρετε αυτόν τον χρήστη;</string>
-
     <string name="settings_storage_export_data">Εξαγωγή δεδομένων</string>
     <string name="settings_storage_export_data_description">Εξαγωγή όλων των δεδομένων, συμπεριλαμβανομένων λογαριασμών και διαπιστευτηρίων. Κρατήστε το αρχείο ασφαλές.</string>
     <string name="settings_storage_import_data">Εισαγωγή δεδομένων</string>
     <string name="settings_storage_import_data_description">Εισαγωγή δεδομένων από αρχείο αντιγράφου ασφαλείας. Οι υπάρχουσες εγγραφές με πανομοιότυπα αναγνωριστικά θα αντικατασταθούν.</string>
     <string name="action_export">Εξαγωγή</string>
     <string name="action_import">Εισαγωγή</string>
-
     <string name="save_error">Η εξαγωγή απέτυχε</string>
     <string name="import_completed">Η εισαγωγή ολοκληρώθηκε</string>
     <string name="import_error">Η εισαγωγή απέτυχε</string>
     <string name="import_confirmation_title">Επιβεβαίωση εισαγωγής</string>
     <string name="import_confirmation_message">Αυτό θα εισαγάγει δεδομένα από το επιλεγμένο αρχείο. Οι υπάρχουσες εγγραφές με πανομοιότυπα αναγνωριστικά θα αντικατασταθούν. Συνέχεια;</string>
-
     <string name="channel_title">Κανάλι</string>
-
     <string name="misskey_channel_tab_following">Ακολουθείτε</string>
     <string name="misskey_channel_tab_favorites">Αγαπημένα</string>
     <string name="misskey_channel_tab_owned">Ιδιόκτητα</string>
     <string name="misskey_channel_tab_featured">Προτεινόμενα</string>
-
     <string name="media_save_success">Αποθηκεύτηκε στις Λήψεις</string>
     <string name="media_save_fail">Αποτυχία αποθήκευσης</string>
 </resources>

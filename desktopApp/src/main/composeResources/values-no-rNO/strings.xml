@@ -1,6 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Flare</string>
-    <string name="ok">OK</string>
+    <string name="ok">Ok</string>
     <string name="cancel">Avbryt</string>
     <string name="delete">Slett</string>
     <string name="refresh">Oppdater</string>
@@ -34,10 +34,10 @@
     <string name="profile_tab_timeline">Innlegg</string>
     <string name="profile_tab_timeline_with_reply">Innlegg og svar</string>
     <string name="profile_tab_likes">Liker</string>
-    <string name="profile_tab_media">Media</string>
+    <string name="profile_tab_media">Medier</string>
     <string name="report_title">Rapporter</string>
     <string name="report_description">Hva er galt med dette innlegget?</string>
-    <string name="report_reason_spam_title">Spam</string>
+    <string name="report_reason_spam_title">Søppelpost</string>
     <string name="report_reason_violation_title">Ulovlig eller akutt</string>
     <string name="report_reason_misleading_title">Misvisende</string>
     <string name="report_reason_sexual_title">Uønsket seksuelt innhold</string>
@@ -137,11 +137,11 @@
     <string name="settings_appearance_subtitle">Tilpass utseendet og følelsen til Flare</string>
     <string name="settings_appearance_theme_group_title">Tema</string>
     <string name="settings_appearance_theme_group_subtitle">Farger, skriftstørrelse og avatarform</string>
-    <string name="settings_appearance_layout_group_title">Layout</string>
+    <string name="settings_appearance_layout_group_title">Oppsett</string>
     <string name="settings_appearance_layout_group_subtitle">Tidslinje-layout, navigasjon og handlinger for innlegg</string>
     <string name="settings_appearance_display_group_title">Skjerm</string>
     <string name="settings_appearance_display_group_subtitle">Tidsstempler, kildemerker, lenker og nettleseroppførsel</string>
-    <string name="settings_appearance_media_group_title">Media</string>
+    <string name="settings_appearance_media_group_title">Medier</string>
     <string name="settings_appearance_media_group_subtitle">Mediesynlighet, avspilling og sensitivt innhold</string>
     <string name="settings_storage_title">Lagring</string>
     <string name="settings_draft_box_title">Kladder</string>
@@ -200,12 +200,12 @@
     <string name="settings_ai_config_translate_provider">Oversettelsesleverandør</string>
     <string name="settings_ai_config_translate_provider_description">Velg hvilken tjeneste som skal oversette innhold</string>
     <string name="settings_ai_config_translate_provider_ai">AI</string>
-    <string name="settings_ai_config_translate_provider_google_web">Google Translate (Web)</string>
-    <string name="settings_ai_config_translate_provider_deepl">DeepL</string>
+    <string name="settings_ai_config_translate_provider_google_web">Google Translate (Nett)</string>
+    <string name="settings_ai_config_translate_provider_deepl">Dypt</string>
     <string name="settings_ai_config_translate_provider_deepl_api_key">DeepL API-nøkkel</string>
     <string name="settings_ai_config_translate_provider_deepl_use_pro">DeepL Pro-endepunkt</string>
     <string name="settings_ai_config_translate_provider_deepl_use_pro_description">Bruk api.deepl.com i stedet for det gratis api-free.deepl.com-endepunktet.</string>
-    <string name="settings_ai_config_translate_provider_google_cloud">Google Cloud Translate</string>
+    <string name="settings_ai_config_translate_provider_google_cloud">Google Cloud Oversett</string>
     <string name="settings_ai_config_translate_provider_google_cloud_api_key">Google Cloud API-nøkkel</string>
     <string name="settings_ai_config_translate_provider_libretranslate">LibreTranslate</string>
     <string name="settings_ai_config_translate_provider_libretranslate_base_url">LibreTranslate basis-URL</string>
@@ -253,7 +253,7 @@
     <string name="settings_appearance_theme_description">Velg app-tema</string>
     <string name="settings_appearance_theme_light">Lyst</string>
     <string name="settings_appearance_theme_dark">Mørkt</string>
-    <string name="settings_appearance_theme_auto">Auto</string>
+    <string name="settings_appearance_theme_auto">Automatisk</string>
     <string name="settings_appearance_dynamic_theme">Dynamisk tema</string>
     <string name="settings_appearance_dynamic_theme_description">Match app-fargene til bakgrunnsbildet ditt</string>
     <string name="settings_appearance_show_link_previews">Vis forhåndsvisning av lenker</string>
@@ -281,7 +281,6 @@
     <string name="settings_about_source_code">Kildekode</string>
     <string name="settings_about_telegram">Telegram</string>
     <string name="settings_about_telegram_description">Bli med i vår Telegram-gruppe</string>
-    <string name="settings_about_discord" translatable="false">Discord</string>
     <string name="settings_about_discord_description">Bli med i vår Discord-server</string>
     <string name="settings_about_localization">Crowdin</string>
     <string name="settings_about_localization_description">Hjelp oss med å oversette Flare</string>
@@ -322,7 +321,7 @@
     <string name="edit_rss_source">Rediger abonnement</string>
     <string name="delete_rss_source">Slett abonnement</string>
     <string name="rss_sources_title_label">Tittel</string>
-    <string name="rss_sources_url_label">URL</string>
+    <string name="rss_sources_url_label">Nettadresse</string>
     <string name="rss_title">Abonnementer</string>
     <string name="empty_rss_sources">Ingen abonnementer</string>
     <string name="rss_sources_rss_hub_host_label">RSSHub-vert</string>
@@ -353,7 +352,7 @@
     <string name="notification_login_expired">Innlogging utløpt for %1$s</string>
     <string name="dm_list_empty">Ingen direktemeldinger</string>
     <string name="dm_list_error">Kunne ikke laste inn direktemeldinger</string>
-    <string name="send">Send</string>
+    <string name="send">Sende</string>
     <string name="dm_send_placeholder">Send en melding</string>
     <string name="dm_deleted">Slettet</string>
     <string name="dm_conversation">Direktemeldingssamtale</string>
@@ -411,7 +410,7 @@
     <string name="draft_box_empty">Ingen kladder ennå</string>
     <string name="draft_box_retry">Prøv på nytt</string>
     <string name="draft_box_edit">Rediger</string>
-    <string name="draft_box_send">Send</string>
+    <string name="draft_box_send">Sende</string>
     <string name="copied_to_clipboard">Kopiert til utklippstavlen</string>
     <string name="opml_import">Importer fra OPML</string>
     <string name="opml_export">Eksporter til OPML</string>

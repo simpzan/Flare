@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Flare</string>
     <string name="ok">ОК</string>
     <string name="cancel">Отмена</string>
     <string name="delete">Удалить</string>
@@ -190,7 +189,7 @@
     <string name="settings_ai_config_reasoning_effort_low">Низкий</string>
     <string name="settings_ai_config_reasoning_effort_medium">Средний</string>
     <string name="settings_ai_config_reasoning_effort_high">Высокий</string>
-    <string name="settings_ai_config_extra_body">Extra Body</string>
+    <string name="settings_ai_config_extra_body">Extra Body (JSON)</string>
     <string name="settings_ai_config_translate_prompt">Запрос на перевод</string>
     <string name="settings_ai_config_tldr_prompt">Краткая подсказка</string>
     <string name="settings_ai_config_value_empty_placeholder">Нажмите, чтобы изменить</string>
@@ -221,7 +220,7 @@
     <string name="settings_translation_ai_test_action">Тестовый перевод</string>
     <string name="settings_translation_ai_test_original">Образец текста</string>
     <string name="settings_translation_ai_test_result">Переведенный текст</string>
-    <string name="settings_appearance_generic">Generic</string>
+    <string name="settings_appearance_generic">Общие</string>
     <string name="settings_appearance_show_compose_in_home_timeline">Показать поле компоновки в домашней шкале времени</string>
     <string name="settings_appearance_show_compose_in_home_timeline_description">Показать поле создания в верхней части домашней ленты времени</string>
     <string name="settings_appearance_show_bottom_bar_labels">Показать нижнюю панель текста</string>
@@ -284,7 +283,6 @@
     <string name="settings_about_source_code">Исходный код</string>
     <string name="settings_about_telegram">Телеграмма</string>
     <string name="settings_about_telegram_description">Присоединяйтесь к нашей группе Telegram</string>
-    <string name="settings_about_discord" translatable="false">Discord</string>
     <string name="settings_about_discord_description">Присоединяйтесь к нашему серверу Discord</string>
     <string name="settings_about_localization">Crowdin</string>
     <string name="settings_about_localization_description">Помогите нам перевести сигнал</string>

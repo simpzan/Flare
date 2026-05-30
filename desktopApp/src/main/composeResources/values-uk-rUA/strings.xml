@@ -1,5 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Flare</string>
     <string name="ok">ОК</string>
     <string name="cancel">Скасувати</string>
     <string name="delete">Видалити</string>
@@ -203,11 +203,11 @@
     <string name="settings_ai_config_translate_provider_description">Виберіть сервіс для перекладу вмісту</string>
     <string name="settings_ai_config_translate_provider_ai">ШІ</string>
     <string name="settings_ai_config_translate_provider_google_web">Google Перекладач (Веб)</string>
-    <string name="settings_ai_config_translate_provider_deepl">DeepL</string>
+    <string name="settings_ai_config_translate_provider_deepl">Глибокий</string>
     <string name="settings_ai_config_translate_provider_deepl_api_key">Ключ API DeepL</string>
     <string name="settings_ai_config_translate_provider_deepl_use_pro">Ендпоінт DeepL Pro</string>
     <string name="settings_ai_config_translate_provider_deepl_use_pro_description">Використовувати api.deepl.com замість безкоштовного api-free.deepl.com.</string>
-    <string name="settings_ai_config_translate_provider_google_cloud">Google Cloud Translate</string>
+    <string name="settings_ai_config_translate_provider_google_cloud">Перекладач Google Cloud</string>
     <string name="settings_ai_config_translate_provider_google_cloud_api_key">Ключ API Google Cloud</string>
     <string name="settings_ai_config_translate_provider_libretranslate">LibreTranslate</string>
     <string name="settings_ai_config_translate_provider_libretranslate_base_url">Базовий URL LibreTranslate</string>
@@ -281,11 +281,10 @@
     <string name="settings_appearance_show_platform_logo">Показувати іконки джерел</string>
     <string name="settings_appearance_show_platform_logo_description">Показувати, з якої платформи надійшов кожен допис</string>
     <string name="settings_about_source_code">Вихідний код</string>
-    <string name="settings_about_telegram">Telegram</string>
+    <string name="settings_about_telegram">Телеграма</string>
     <string name="settings_about_telegram_description">Приєднуйтесь до нашої групи в Telegram</string>
-    <string name="settings_about_discord" translatable="false">Discord</string>
     <string name="settings_about_discord_description">Приєднуйтесь до нашого сервера в Discord</string>
-    <string name="settings_about_localization">Crowdin</string>
+    <string name="settings_about_localization">Кравдін</string>
     <string name="settings_about_localization_description">Допоможіть нам перекласти Flare</string>
     <string name="settings_privacy_policy">Політика конфіденційності</string>
     <string name="users">Користувачі</string>
@@ -324,7 +323,7 @@
     <string name="edit_rss_source">Редагувати підписку</string>
     <string name="delete_rss_source">Видалити підписку</string>
     <string name="rss_sources_title_label">Заголовок</string>
-    <string name="rss_sources_url_label">URL</string>
+    <string name="rss_sources_url_label">RSS URL</string>
     <string name="rss_title">Підписки</string>
     <string name="empty_rss_sources">Немає підписок</string>
     <string name="rss_sources_rss_hub_host_label">Хост RSSHub</string>

@@ -1,14 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Flare</string>
     <string name="ok">Aceptar</string>
     <string name="cancel">Cancelar</string>
     <string name="delete">Eliminar</string>
     <string name="refresh">Actualizar</string>
-
     <string name="home_compose">Redactar</string>
     <string name="home_login">Iniciar sesión</string>
     <string name="home_settings">Ajustes</string>
-
     <string name="home_tab_home_title">Inicio</string>
     <string name="home_tab_notifications_title">Notificaciones</string>
     <string name="home_tab_me_title">Yo</string>
@@ -26,47 +24,38 @@
         <item quantity="one">%1$d publicación nueva</item>
         <item quantity="other">%1$d publicaciones nuevas</item>
     </plurals>
-
     <string name="navigate_back">Atrás</string>
     <string name="service_select_instance_input_placeholder">URL de la instancia</string>
     <string name="service_select_next_button">Siguiente</string>
     <string name="service_select_empty_message">No se han encontrado instancias</string>
-
     <string name="service_select_welcome_title">Bienvenido a Flare</string>
     <string name="service_select_welcome_message">Flare es un cliente de redes sociales para %1$s.\nElige un servicio para conectarte y empezar.</string>
     <string name="mastodon_login_verify_message">Verificando tus credenciales…</string>
-
     <string name="profile_tab_timeline">Publicaciones</string>
     <string name="profile_tab_timeline_with_reply">Publicaciones y respuestas</string>
     <string name="profile_tab_likes">Me gusta</string>
     <string name="profile_tab_media">Multimedia</string>
-
     <string name="report_title">Reportar</string>
     <string name="report_description">¿Qué ocurre con esta publicación?</string>
-
     <string name="report_reason_spam_title">Spam</string>
     <string name="report_reason_violation_title">Ilegal o urgente</string>
     <string name="report_reason_misleading_title">Engañoso</string>
     <string name="report_reason_sexual_title">Contenido sexual no deseado</string>
     <string name="report_reason_rude_title">Comportamiento antisocial</string>
     <string name="report_reason_other_title">Otro</string>
-
     <string name="report_reason_spam_description">Menciones o respuestas excesivas</string>
     <string name="report_reason_violation_description">Violaciones claras de la ley o de los términos de servicio</string>
     <string name="report_reason_misleading_description">Esta publicación es engañosa</string>
     <string name="report_reason_sexual_description">Desnudez o pornografía no etiquetada como tal</string>
     <string name="report_reason_rude_description">Acoso, provocación o intolerancia</string>
     <string name="report_reason_other_description">Un problema no incluido en estas opciones</string>
-
     <string name="delete_status_title">Eliminar</string>
     <string name="delete_status_message">¿Eliminar esta publicación?</string>
     <string name="compose_close_confirm_title">¿Guardar borrador?</string>
     <string name="compose_close_confirm_message">Tienes cambios sin guardar. ¿Quieres guardarlos como borrador antes de cerrar?</string>
     <string name="compose_close_discard">Descartar</string>
-
     <string name="mastodon_report_title">Reportar</string>
     <string name="mastodon_report_description">¿Estás seguro de que quieres reportar esto?</string>
-
     <string name="bookmark_remove">Eliminar marcador</string>
     <string name="bookmark_add">Añadir marcador</string>
     <string name="like">Me gusta</string>
@@ -84,7 +73,6 @@
     <string name="status_detail_repost">Reposteo</string>
     <string name="emoji_picker_recent">Recientes</string>
     <string name="emoji_picker_search">Buscar</string>
-
     <string name="media_show_thumbnail_list">Mostrar lista de miniaturas</string>
     <string name="media_hide_thumbnail_list">Ocultar lista de miniaturas</string>
     <string name="media_save">Guardar</string>
@@ -94,7 +82,6 @@
     <string name="status_share_image">Compartir captura de pantalla</string>
     <string name="status_share_via_fxembed">Compartir vía FxEmbed</string>
     <string name="status_share_via_fixvx">Compartir vía Fixvx</string>
-
     <string name="list_add">Añadir lista</string>
     <string name="list_edit">Editar lista</string>
     <string name="list_delete">Eliminar lista</string>
@@ -118,28 +105,23 @@
     <string name="edit_list_member_remove">Eliminar</string>
     <string name="list_create_description">Descripción de la lista</string>
     <string name="list_create_description_hint">Descripción de la lista</string>
-
     <string name="feeds_my_feeds_title">Mis canales</string>
     <string name="feeds_discover_feeds_title">Descubrir canales</string>
     <string name="feeds_discover_feeds_created_by">Creado por %1$s</string>
     <string name="feeds_unsubscribe">Anular suscripción</string>
     <string name="feeds_subscribe">Suscribirse</string>
-
     <string name="social_title">Social</string>
-
     <string name="antenna_title">Antenas</string>
     <string name="mixed_timeline_title">Mixto</string>
     <string name="liked_title">Me gusta</string>
     <string name="all_rss_feeds_title">Todas las suscripciones</string>
     <string name="posts_title">Publicaciones</string>
-
     <string name="bluesky_login_username">Nombre de usuario</string>
     <string name="bluesky_login_password">Contraseña</string>
     <string name="bluesky_login_2fa">Token 2FA</string>
     <string name="bluesky_login_oauth_button">Iniciar sesión con OAuth</string>
     <string name="bluesky_login_use_password_button">Usar contraseña</string>
     <string name="bluesky_login_oauth_hint">El OAuth de Bluesky puede ser inestable. Si tienes problemas, usa el inicio de sesión con contraseña.</string>
-
     <string name="login_expired">La sesión ha expirado</string>
     <string name="login_expired_message">Haz clic para volver a iniciar sesión</string>
     <string name="login_expired_relogin">Volver a iniciar sesión</string>
@@ -148,7 +130,6 @@
     <string name="add_account">Añadir cuenta</string>
     <string name="remove_account">Eliminar cuenta</string>
     <string name="settings_accounts_remove_confirm">¿Estás seguro de que quieres eliminar la cuenta %1$s de este dispositivo?</string>
-
     <string name="settings_accounts_title">Cuentas</string>
     <string name="settings_appearance_title">Apariencia</string>
     <string name="settings_status_appearance_title">Apariencia de la publicación</string>
@@ -219,17 +200,16 @@
     <string name="settings_ai_config_translate_provider">Proveedor de traducción</string>
     <string name="settings_ai_config_translate_provider_description">Elige qué servicio traduce el contenido</string>
     <string name="settings_ai_config_translate_provider_ai">IA</string>
-    <string name="settings_ai_config_translate_provider_google_web">Google Translate (Web)</string>
-    <string name="settings_ai_config_translate_provider_deepl">DeepL</string>
+    <string name="settings_ai_config_translate_provider_google_web">Traducción de Google (Web)</string>
+    <string name="settings_ai_config_translate_provider_deepl">Profunda</string>
     <string name="settings_ai_config_translate_provider_deepl_api_key">Clave API de DeepL</string>
     <string name="settings_ai_config_translate_provider_deepl_use_pro">Punto de acceso DeepL Pro</string>
     <string name="settings_ai_config_translate_provider_deepl_use_pro_description">Usa api.deepl.com en lugar del punto de acceso gratuito api-free.deepl.com.</string>
-    <string name="settings_ai_config_translate_provider_google_cloud">Google Cloud Translate</string>
+    <string name="settings_ai_config_translate_provider_google_cloud">Traducción de Google Cloud</string>
     <string name="settings_ai_config_translate_provider_google_cloud_api_key">Clave API de Google Cloud</string>
-    <string name="settings_ai_config_translate_provider_libretranslate">LibreTranslate</string>
+    <string name="settings_ai_config_translate_provider_libretranslate">LibreTraducir</string>
     <string name="settings_ai_config_translate_provider_libretranslate_base_url">URL base de LibreTranslate</string>
     <string name="settings_ai_config_translate_provider_libretranslate_api_key">Clave API de LibreTranslate</string>
-
     <string name="settings_translation_title">Traducción</string>
     <string name="settings_translation_description">Elige los servicios de traducción y el comportamiento de la autotraducción</string>
     <string name="settings_translation_auto_excluded_languages">Idiomas a omitir en la autotraducción</string>
@@ -238,7 +218,6 @@
     <string name="settings_translation_ai_test_action">Probar traducción</string>
     <string name="settings_translation_ai_test_original">Texto de muestra</string>
     <string name="settings_translation_ai_test_result">Texto traducido</string>
-
     <string name="settings_appearance_generic">Genérico</string>
     <string name="settings_appearance_show_compose_in_home_timeline">Mostrar cuadro de redacción en el cronograma de inicio</string>
     <string name="settings_appearance_show_compose_in_home_timeline_description">Mostrar el cuadro de redacción en la parte superior del cronograma de Inicio</string>
@@ -297,24 +276,18 @@
     <string name="settings_appearance_post_action_style_stretch">Estirado</string>
     <string name="settings_appearance_absolute_timestamp">Marca de tiempo absoluta</string>
     <string name="settings_appearance_absolute_timestamp_description">Mostrar marcas de tiempo exactas en las publicaciones</string>
-
     <string name="settings_appearance_show_platform_logo">Mostrar iconos de la plataforma de origen</string>
     <string name="settings_appearance_show_platform_logo_description">Mostrar de qué plataforma proviene cada publicación</string>
-
     <string name="settings_about_source_code">Código fuente</string>
     <string name="settings_about_telegram">Telegram</string>
     <string name="settings_about_telegram_description">Únete a nuestro grupo de Telegram</string>
-    <string name="settings_about_discord" translatable="false">Discord</string>
     <string name="settings_about_discord_description">Únete a nuestro servidor de Discord</string>
     <string name="settings_about_localization">Crowdin</string>
     <string name="settings_about_localization_description">Ayúdanos a traducir Flare</string>
     <string name="settings_privacy_policy">Política de privacidad</string>
-
     <string name="users">Usuarios</string>
-    <string name="hashtags">Hashtags</string>
+    <string name="hashtags">Etiquetas</string>
     <string name="statues">Publicaciones</string>
-
-
     <string name="compose_title">Redactar</string>
     <string name="compose_hint">¿Qué está pasando?</string>
     <string name="compose_poll_option_hint">Opción %1$s</string>
@@ -335,7 +308,6 @@
     <string name="compose_notification_progress">Enviando publicación</string>
     <string name="compose_notification_success">Publicación enviada</string>
     <string name="compose_notification_error">Error al enviar la publicación</string>
-
     <string name="misskey_visibility_public">Público</string>
     <string name="misskey_visibility_home">Inicio</string>
     <string name="misskey_visibility_followers">Seguidores</string>
@@ -344,15 +316,12 @@
     <string name="misskey_visibility_home_description">Solo los usuarios de esta instancia pueden ver esta publicación</string>
     <string name="misskey_visibility_followers_description">Solo tus seguidores pueden ver esta publicación</string>
     <string name="misskey_visibility_specified_description">Solo los usuarios mencionados pueden ver esta publicación</string>
-
-
     <string name="rss_sources_title">Suscripciones</string>
     <string name="add_rss_source">Añadir suscripción</string>
     <string name="edit_rss_source">Editar suscripción</string>
     <string name="delete_rss_source">Eliminar suscripción</string>
-
     <string name="rss_sources_title_label">Título</string>
-    <string name="rss_sources_url_label">URL</string>
+    <string name="rss_sources_url_label">URL de RSS</string>
     <string name="rss_title">Suscripciones</string>
     <string name="empty_rss_sources">No hay suscripciones</string>
     <string name="rss_sources_rss_hub_host_label">Servidor RSSHub</string>
@@ -373,7 +342,6 @@
     <string name="mastodon_federated_timeline">Cronograma federado</string>
     <string name="mastodon_local_timeline">Cronograma local</string>
     <string name="subscription_url_hint">Pega una URL de canal RSS o una URL de instancia de Mastodon</string>
-
     <string name="tab_settings_add">Añadir</string>
     <string name="tab_settings_drag">Arrastrar</string>
     <string name="tab_settings_edit">Editar</string>
@@ -381,9 +349,7 @@
     <string name="tab_settings_default">Predeterminado</string>
     <string name="tab_settings_list">Lista</string>
     <string name="tab_settings_feed">Canales</string>
-
     <string name="notification_login_expired">La sesión ha expirado para %1$s</string>
-
     <string name="dm_list_empty">No hay mensajes directos</string>
     <string name="dm_list_error">Error al cargar los mensajes directos</string>
     <string name="send">Enviar</string>
@@ -416,7 +382,6 @@
     <string name="tab_settings_filter_text_only">Solo texto</string>
     <string name="tab_settings_filter_image">Imágenes</string>
     <string name="tab_settings_filter_video">Vídeos</string>
-
     <string name="edit_tab_title">Editar pestaña</string>
     <string name="edit_tab_name">Nombre</string>
     <string name="edit_tab_name_placeholder">Nombre de la pestaña</string>
@@ -424,16 +389,12 @@
     <string name="edit_tab_with_avatar">Con avatar</string>
     <string name="edit_tab_enabled">Mostrar en cronogramas mixtos</string>
     <string name="edit_tab_enabled_description">Incluir este cronograma cuando se use dentro de un cronograma mixto o grupo.</string>
-
     <string name="edit">Editar</string>
-
     <string name="local_history_search_placeholder">Buscar publicaciones y perfiles guardados</string>
     <string name="local_history_search_status_title">Publicaciones</string>
     <string name="local_history_search_user_title">Usuario</string>
-
     <string name="settings_storage_clear_image_cache">Borrar caché de imágenes</string>
     <string name="settings_storage_clear_image_cache_description">Eliminar %1$s MB de imágenes en caché</string>
-
     <string name="settings_storage_clear_database">Borrar base de datos en caché</string>
     <string name="settings_storage_clear_database_description">Eliminar %1$s usuarios y %2$s publicaciones en caché</string>
     <string name="settings_storage_app_log">Registros de la aplicación</string>
@@ -450,50 +411,39 @@
     <string name="draft_box_retry">Reintentar</string>
     <string name="draft_box_edit">Editar</string>
     <string name="draft_box_send">Enviar</string>
-
     <string name="copied_to_clipboard">Copiado al portapapeles</string>
-
     <string name="opml_import">Importar desde OPML</string>
     <string name="opml_export">Exportar a OPML</string>
     <string name="save_completed">Exportación completada</string>
-
     <string name="deeplink_account_selection_title">Seleccionar cuenta</string>
     <string name="deeplink_account_selection_message">Selecciona una cuenta para abrir este enlace</string>
     <string name="deeplink_account_selection_browser">Abrir en el navegador</string>
-
     <string name="block_user_title">Bloquear usuario</string>
     <string name="block_user_description">¿Estás seguro de que quieres bloquear a este usuario?</string>
     <string name="unblock_user_title">Desbloquear usuario</string>
     <string name="unblock_user_description">¿Estás seguro de que quieres desbloquear a este usuario?</string>
-
     <string name="mute_user_title">Silenciar usuario</string>
     <string name="mute_user_description">¿Estás seguro de que quieres silenciar a este usuario?</string>
     <string name="unmute_user_title">Desactivar silencio de usuario</string>
     <string name="unmute_user_description">¿Estás seguro de que quieres desactivar el silencio de este usuario?</string>
-
     <string name="report_user_title">Reportar usuario</string>
     <string name="report_user_description">¿Estás seguro de que quieres reportar a este usuario?</string>
-
     <string name="settings_storage_export_data">Exportar datos</string>
     <string name="settings_storage_export_data_description">Exportar todos los datos, incluidas las cuentas y las credenciales. Mantén el archivo seguro.</string>
     <string name="settings_storage_import_data">Importar datos</string>
     <string name="settings_storage_import_data_description">Importar datos de un archivo de copia de seguridad. Los registros existentes con identificadores coincidentes se sustituirán.</string>
     <string name="action_export">Exportar</string>
     <string name="action_import">Importar</string>
-
     <string name="save_error">Error al exportar</string>
     <string name="import_completed">Importación completada</string>
     <string name="import_error">Error al importar</string>
     <string name="import_confirmation_title">Confirmar importación</string>
     <string name="import_confirmation_message">Se importarán los datos del archivo seleccionado. Los registros existentes con identificadores coincidentes se sustituirán. ¿Continuar?</string>
-
     <string name="channel_title">Canal</string>
-
     <string name="misskey_channel_tab_following">Siguiendo</string>
     <string name="misskey_channel_tab_favorites">Favoritos</string>
     <string name="misskey_channel_tab_owned">Propios</string>
     <string name="misskey_channel_tab_featured">Destacados</string>
-
     <string name="media_save_success">Guardado en Descargas</string>
     <string name="media_save_fail">Error al guardar</string>
 </resources>

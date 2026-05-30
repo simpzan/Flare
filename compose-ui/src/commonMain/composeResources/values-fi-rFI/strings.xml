@@ -1,15 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Flare</string>
     <string name="delete">Poista</string>
     <string name="done">Valmis</string>
     <string name="cancel">Peruuta</string>
-    <string name="ok">OK</string>
+    <string name="ok">Ok</string>
     <string name="profile_header_following_count">%1$s Seurataan</string>
     <string name="profile_header_fans_count">%1$s Seuraajaa</string>
     <string name="profile_header_toots_count">%1$s Julkaisua</string>
     <string name="profile_misskey_header_status_count">%1$s Julkaisua</string>
     <string name="profile_header_button_follow">Seuraa</string>
-    <string name="profile_header_button_request_follow">Request follow</string>
+    <string name="profile_header_button_request_follow">Pyyntö seuraa</string>
     <string name="profile_header_button_following">Seurataan</string>
     <string name="profile_header_button_requested">Pyydetty</string>
     <string name="profile_header_button_blocked">Estetty</string>
@@ -298,7 +298,7 @@
     <string name="misskey_achievement_cookie_clicked_title">Peli, jossa klikkaat keksejä</string>
     <string name="misskey_achievement_cookie_clicked_description">Klikkasit keksiä</string>
     <string name="misskey_achievement_cookie_clicked_flavor">Hetkinen, oletko oikealla sivustolla?</string>
-    <string name="misskey_achievement_brain_diver_title">Brain Diver</string>
+    <string name="misskey_achievement_brain_diver_title">Aivot Maksa</string>
     <string name="misskey_achievement_brain_diver_description">Lähetä linkki Brain Diveriin</string>
     <string name="misskey_achievement_brain_diver_flavor">Misskey-Misskey La-Tu-Ma</string>
     <string name="misskey_achievement_smash_test_notification_button_title">Testitulva</string>

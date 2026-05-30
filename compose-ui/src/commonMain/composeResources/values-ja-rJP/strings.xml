@@ -1,5 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Flare</string>
     <string name="delete">削除</string>
     <string name="done">完了</string>
     <string name="cancel">キャンセル</string>
@@ -181,11 +181,11 @@
     <string name="misskey_achievement_login7_flavor">そろそろ慣れてきましたか？</string>
     <string name="misskey_achievement_login15_title">初級 III</string>
     <string name="misskey_achievement_login15_description">合計15日間ログインする</string>
-    <string name="misskey_achievement_login30_title">Misskist I</string>
+    <string name="misskey_achievement_login30_title">ミスキストI</string>
     <string name="misskey_achievement_login30_description">合計30日間ログインする</string>
-    <string name="misskey_achievement_login60_title">Misskist II</string>
+    <string name="misskey_achievement_login60_title">ミスキストII</string>
     <string name="misskey_achievement_login60_description">合計60日間ログインする</string>
-    <string name="misskey_achievement_login100_title">Misskist III</string>
+    <string name="misskey_achievement_login100_title">ミスキストIII</string>
     <string name="misskey_achievement_login100_description">合計100日間ログインする</string>
     <string name="misskey_achievement_login100_flavor">バイオレント・ミスキスト</string>
     <string name="misskey_achievement_login200_title">常連 I</string>
@@ -345,7 +345,7 @@
     <string name="edit_rss_source">購読を編集</string>
     <string name="delete_rss_source">購読を削除</string>
     <string name="rss_sources_title_label">タイトル</string>
-    <string name="rss_sources_url_label">URL</string>
+    <string name="rss_sources_url_label">RSS URL</string>
     <string name="rss_title">購読</string>
     <string name="empty_rss_sources">購読はありません</string>
     <string name="mastodon_trending_statuses">トレンド</string>

@@ -1,5 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Flare</string>
     <string name="ok">确定</string>
     <string name="cancel">取消</string>
     <string name="delete">删除</string>
@@ -200,7 +200,7 @@
     <string name="settings_ai_config_translate_provider_description">选择用于翻译内容的服务</string>
     <string name="settings_ai_config_translate_provider_ai">AI</string>
     <string name="settings_ai_config_translate_provider_google_web">谷歌翻译 (网页版)</string>
-    <string name="settings_ai_config_translate_provider_deepl">DeepL</string>
+    <string name="settings_ai_config_translate_provider_deepl">深度</string>
     <string name="settings_ai_config_translate_provider_deepl_api_key">DeepL API 密钥</string>
     <string name="settings_ai_config_translate_provider_deepl_use_pro">DeepL Pro 端点</string>
     <string name="settings_ai_config_translate_provider_deepl_use_pro_description">使用 api.deepl.com 而不是免费的 api-free.deepl.com。</string>
@@ -280,7 +280,6 @@
     <string name="settings_about_source_code">源代码</string>
     <string name="settings_about_telegram">Telegram</string>
     <string name="settings_about_telegram_description">加入我们的 Telegram 群组</string>
-    <string name="settings_about_discord" translatable="false">Discord</string>
     <string name="settings_about_discord_description">加入我们的 Discord 服务器</string>
     <string name="settings_about_localization">Crowdin</string>
     <string name="settings_about_localization_description">协助我们翻译 Flare</string>
@@ -321,7 +320,7 @@
     <string name="edit_rss_source">编辑订阅</string>
     <string name="delete_rss_source">删除订阅</string>
     <string name="rss_sources_title_label">标题</string>
-    <string name="rss_sources_url_label">URL</string>
+    <string name="rss_sources_url_label">RSS URL</string>
     <string name="rss_title">订阅</string>
     <string name="empty_rss_sources">暂无订阅</string>
     <string name="rss_sources_rss_hub_host_label">RSSHub 域名</string>
