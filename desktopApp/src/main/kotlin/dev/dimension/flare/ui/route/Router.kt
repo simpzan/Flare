@@ -58,6 +58,7 @@ import dev.dimension.flare.ui.screen.dm.DmListScreen
 import dev.dimension.flare.ui.screen.dm.UserDMConversationScreen
 import dev.dimension.flare.ui.screen.feeds.FeedListScreen
 import dev.dimension.flare.ui.screen.home.BlockUserDialog
+import dev.dimension.flare.ui.screen.home.BookmarksScreen
 import dev.dimension.flare.ui.screen.home.DeckTimelineScreen
 import dev.dimension.flare.ui.screen.home.DeepLinkAccountPicker
 import dev.dimension.flare.ui.screen.home.DiscoverScreen
@@ -555,6 +556,10 @@ internal fun Router(
 
                 entry<Route.Notification> {
                     NotificationScreen()
+                }
+
+                entry<Route.Bookmarks> {
+                    BookmarksScreen()
                 }
 
                 entry<Profile> { args ->

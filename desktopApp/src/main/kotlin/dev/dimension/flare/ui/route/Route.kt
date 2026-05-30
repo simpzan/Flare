@@ -46,6 +46,8 @@ internal sealed interface Route : NavKey {
 
     data object Notification : ScreenRoute
 
+    data object Bookmarks : ScreenRoute
+
     data object Settings : ScreenRoute
 
     data object DraftBox : ScreenRoute

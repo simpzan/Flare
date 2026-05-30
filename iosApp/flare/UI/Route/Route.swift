@@ -57,6 +57,8 @@ enum Route: Hashable, Identifiable {
             SettingsScreen()
         case .notification:
             NotificationScreen()
+        case .bookmarks:
+            BookmarksScreen()
         case .discover:
             DiscoverScreen()
         case .accountManagement:
@@ -200,6 +202,7 @@ enum Route: Hashable, Identifiable {
     case settings
     case about
     case notification
+    case bookmarks
     case discover
     case tabSettings
     case userFollowing(AccountType, MicroBlogKey)

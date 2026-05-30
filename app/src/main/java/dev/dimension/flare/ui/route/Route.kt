@@ -247,6 +247,9 @@ internal sealed interface Route : NavKey {
     data object Notification : Route
 
     @Serializable
+    data object Bookmarks : Route
+
+    @Serializable
     data class Search(
         val accountType: AccountType,
         val query: String,

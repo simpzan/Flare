@@ -146,6 +146,8 @@ private func homeTabRoute(_ tab: HomeTabsPresenterStateHomeTabs) -> Route {
     switch tab {
     case .notifications:
         return .notification
+    case .bookmarks:
+        return .bookmarks
     case .discover:
         return .discover
     case .home:
@@ -157,6 +159,8 @@ private func homeTabTitle(_ tab: HomeTabsPresenterStateHomeTabs) -> LocalizedStr
     switch tab {
     case .notifications:
         return "home_tab_notifications_title"
+    case .bookmarks:
+        return "home_tab_bookmarks_title"
     case .discover:
         return "home_tab_discover_title"
     case .home:
@@ -168,6 +172,8 @@ private func homeTabIconName(_ tab: HomeTabsPresenterStateHomeTabs) -> String {
     switch tab {
     case .notifications:
         return "fa-bell"
+    case .bookmarks:
+        return "fa-bookmark"
     case .discover:
         return "fa-magnifying-glass"
     case .home:

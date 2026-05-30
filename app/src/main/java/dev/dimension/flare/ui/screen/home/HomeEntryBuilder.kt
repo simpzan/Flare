@@ -68,6 +68,9 @@ internal fun EntryProviderScope<NavKey>.homeEntryBuilder(
     entry<Route.Notification> {
         NotificationScreen()
     }
+    entry<Route.Bookmarks> {
+        BookmarksScreen()
+    }
     entry<Route.Search> { args ->
         SearchScreen(
             initialQuery = args.query,

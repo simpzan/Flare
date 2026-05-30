@@ -23,6 +23,7 @@ public class HomeTabsPresenter :
         public enum class HomeTabs {
             Home,
             Notifications,
+            Bookmarks,
             Discover,
         }
     }
@@ -39,6 +40,7 @@ public class HomeTabsPresenter :
                 } else {
                     persistentListOf(
                         State.HomeTabs.Home,
+                        State.HomeTabs.Bookmarks,
                         State.HomeTabs.Notifications,
                         State.HomeTabs.Discover,
                     )

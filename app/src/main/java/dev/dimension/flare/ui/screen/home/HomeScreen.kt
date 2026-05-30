@@ -47,6 +47,7 @@ import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Bars
 import compose.icons.fontawesomeicons.solid.Bell
+import compose.icons.fontawesomeicons.solid.Bookmark
 import compose.icons.fontawesomeicons.solid.ClockRotateLeft
 import compose.icons.fontawesomeicons.solid.Gear
 import compose.icons.fontawesomeicons.solid.House
@@ -494,6 +495,7 @@ private val HomeTabsPresenter.State.HomeTabs.route: Route
         when (this) {
             HomeTabsPresenter.State.HomeTabs.Home -> Route.Home
             HomeTabsPresenter.State.HomeTabs.Notifications -> Route.Notification
+            HomeTabsPresenter.State.HomeTabs.Bookmarks -> Route.Bookmarks
             HomeTabsPresenter.State.HomeTabs.Discover -> Route.Discover
         }
 private val HomeTabsPresenter.State.HomeTabs.title: Int
@@ -501,6 +503,7 @@ private val HomeTabsPresenter.State.HomeTabs.title: Int
         when (this) {
             HomeTabsPresenter.State.HomeTabs.Home -> R.string.home_tab_home_title
             HomeTabsPresenter.State.HomeTabs.Notifications -> R.string.home_tab_notifications_title
+            HomeTabsPresenter.State.HomeTabs.Bookmarks -> R.string.home_tab_bookmarks_title
             HomeTabsPresenter.State.HomeTabs.Discover -> R.string.home_tab_discover_title
         }
 
@@ -509,6 +512,7 @@ private val HomeTabsPresenter.State.HomeTabs.icon: ImageVector
         when (this) {
             HomeTabsPresenter.State.HomeTabs.Home -> FontAwesomeIcons.Solid.House
             HomeTabsPresenter.State.HomeTabs.Notifications -> FontAwesomeIcons.Solid.Bell
+            HomeTabsPresenter.State.HomeTabs.Bookmarks -> FontAwesomeIcons.Solid.Bookmark
             HomeTabsPresenter.State.HomeTabs.Discover -> FontAwesomeIcons.Solid.MagnifyingGlass
         }
 
