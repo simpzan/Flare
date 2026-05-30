@@ -40,6 +40,7 @@ internal class AppDataStore(
         serializer: OkioSerializer<T>,
     ): DataStore<T> =
         DataStoreFactory.create(
+            corruptionHandler = createDataStoreCorruptionHandler(serializer.defaultValue),
             storage =
                 createDataStoreStorage(
                     name = name,

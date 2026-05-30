@@ -1,8 +1,10 @@
 package dev.dimension.flare.common
 
+import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.okio.OkioSerializer
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.protobuf.ProtoBuf
 import kotlinx.serialization.serializer
 
@@ -15,7 +17,14 @@ internal class ProtobufSerializer<T>(
 ) : OkioSerializer<T> {
     override suspend fun readFrom(source: okio.BufferedSource): T =
         withContext(PlatformDispatchers.IO) {
-            ProtoBuf.decodeFromByteArray(serializer, source.readByteArray())
+            val bytes = source.readByteArray()
+            try {
+                ProtoBuf.decodeFromByteArray(serializer, bytes)
+            } catch (e: SerializationException) {
+                throw CorruptionException("Unable to decode protobuf DataStore.", e)
+            } catch (e: IllegalArgumentException) {
+                throw CorruptionException("Unable to decode protobuf DataStore.", e)
+            }
         }
 
     override suspend fun writeTo(

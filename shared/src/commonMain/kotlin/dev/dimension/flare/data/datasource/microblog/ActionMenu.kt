@@ -44,6 +44,7 @@ public sealed class ActionMenu {
         val count: UiNumber? = null,
         val color: Color? = null,
         private val clickEvent: ClickEvent = ClickEvent.Noop,
+        public val clickUrl: String? = (clickEvent as? ClickEvent.Deeplink)?.url,
     ) : ActionMenu() {
         init {
             require(icon != null || text != null) {

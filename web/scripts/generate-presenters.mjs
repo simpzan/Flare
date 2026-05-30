@@ -89,6 +89,84 @@ export type PagingState<T> =
 	}
 ];
 
+const tsReservedWords = new Set([
+	'abstract',
+	'any',
+	'as',
+	'asserts',
+	'async',
+	'await',
+	'boolean',
+	'break',
+	'case',
+	'catch',
+	'class',
+	'const',
+	'constructor',
+	'continue',
+	'debugger',
+	'declare',
+	'default',
+	'delete',
+	'do',
+	'else',
+	'enum',
+	'export',
+	'extends',
+	'false',
+	'finally',
+	'for',
+	'from',
+	'function',
+	'get',
+	'if',
+	'implements',
+	'import',
+	'in',
+	'infer',
+	'instanceof',
+	'interface',
+	'is',
+	'keyof',
+	'let',
+	'module',
+	'namespace',
+	'never',
+	'new',
+	'null',
+	'number',
+	'object',
+	'of',
+	'package',
+	'private',
+	'protected',
+	'public',
+	'readonly',
+	'require',
+	'return',
+	'satisfies',
+	'set',
+	'static',
+	'string',
+	'super',
+	'switch',
+	'symbol',
+	'this',
+	'throw',
+	'true',
+	'try',
+	'type',
+	'typeof',
+	'undefined',
+	'unique',
+	'unknown',
+	'var',
+	'void',
+	'while',
+	'with',
+	'yield'
+]);
+
 for (const presenter of manifest.presenters) {
 	const fileName = `${presenter.name}.svelte.ts`;
 	await fs.writeFile(path.join(outDir, fileName), renderPresenter(presenter));
@@ -106,6 +184,7 @@ function renderPresenter(presenter) {
 	const factoryParameters = creatable ? renderParameters(parameters) : 'presenter: WebPresenterRef';
 	const enumTypes = collectEnumTypes(presenter);
 	const sealedTypes = collectSealedTypes(presenter);
+	const valueObjectTypes = collectValueObjectTypes(presenter);
 	const refTypes = collectRefTypes(presenter);
 	const usedStateCodecs = stateCodecs.filter((codec) => presenterUses(presenter, codec.is));
 	refTypesByName.clear();
@@ -135,7 +214,7 @@ ${creatable ? '\twebPresenterCreate,\n' : ''}\twebPresenterDispatch,
 \twebPresenterUnsubscribe
 } from '@flare/web-shared';
 
-${creatable ? renderWebPresenterCallbacksType() : ''}${renderWebPresenterRefsType()}${renderWebPresenterCallTypes(needsCall)}${renderStateCodecTypes(usedStateCodecs)}${renderEnumTypes(enumTypes)}${renderSealedTypes(sealedTypes, refTypes)}${renderRefTypes(refTypes, needsRefHelpers)}
+${creatable ? renderWebPresenterCallbacksType() : ''}${renderWebPresenterRefsType()}${renderWebPresenterCallTypes(needsCall)}${renderStateCodecTypes(usedStateCodecs)}${renderEnumTypes(enumTypes)}${renderValueObjectTypes(valueObjectTypes, refTypes)}${renderSealedTypes(sealedTypes, refTypes)}${renderRefTypes(refTypes, needsRefHelpers)}
 type ${presenter.stateType}Snapshot = {
 ${snapshotFields.join('\n')}
 };
@@ -284,6 +363,32 @@ function collectSealedTypes(presenter) {
 	return [...sealeds.values()];
 }
 
+function collectValueObjectTypes(presenter) {
+	const valueObjects = new Map();
+	const addValueObject = (item) => {
+		if (isValueObject(item) && !valueObjects.has(item.tsType)) {
+			valueObjects.set(item.tsType, {
+				name: item.tsType,
+				properties: item.properties ?? []
+			});
+		}
+	};
+
+	for (const parameter of presenter.parameters ?? []) {
+		if (parameter.kind === 'callback') {
+			for (const arg of parameter.args ?? []) visitValue(arg, addValueObject);
+		} else {
+			visitValue(parameter, addValueObject);
+		}
+	}
+	for (const property of presenter.properties ?? []) visitValue(property, addValueObject);
+	for (const action of presenter.actions ?? []) {
+		for (const arg of action.args ?? []) visitValue(arg, addValueObject);
+		visitValue(action.return, addValueObject);
+	}
+	return [...valueObjects.values()];
+}
+
 function mergeRefTypes(left, right) {
 	const properties = new Map((left.properties ?? []).map((property) => [property.name, property]));
 	for (const property of right.properties ?? []) {
@@ -324,6 +429,9 @@ function visitValue(item, visitor, visitedRefs = new Set()) {
 		for (const variant of item.variants ?? []) {
 			for (const property of variant.properties ?? []) visitValue(property, visitor, visitedRefs);
 		}
+	}
+	if (isValueObject(item)) {
+		for (const property of item.properties ?? []) visitValue(property, visitor, visitedRefs);
 	}
 	if (isRef(item)) {
 		if (visitedRefs.has(item.tsType)) return;
@@ -374,6 +482,46 @@ function renderStateCodecTypes(usedStateCodecs) {
 function renderSealedTypes(sealedTypes, refTypes) {
 	if (sealedTypes.length === 0) return '';
 	return `${sealedTypes.map((sealedType) => renderSealedType(sealedType, refTypes)).join('\n\n')}\n`;
+}
+
+function renderValueObjectTypes(valueObjectTypes, refTypes) {
+	if (valueObjectTypes.length === 0) return '';
+	return `${valueObjectTypes.map((valueObjectType) => renderValueObjectType(valueObjectType, refTypes)).join('\n\n')}\n`;
+}
+
+function renderValueObjectType(valueObjectType, refTypes) {
+	return `type ${valueObjectType.name}Snapshot = {
+${valueObjectType.properties.map((property) => `\t${property.name}: ${snapshotTsType(property)};`).join('\n')}
+};
+
+export type ${valueObjectType.name} = {
+${valueObjectType.properties.map((property) => `\t${property.name}: ${publicTsType(property)};`).join('\n')}
+};
+
+${renderValueObjectToPublicFunction(valueObjectType, refTypes)}
+
+${renderValueObjectToBridgeFunction(valueObjectType, refTypes)}`;
+}
+
+function renderValueObjectToPublicFunction(valueObjectType, refTypes) {
+	if (!valueNeedsPublicConversion(valueObjectType, refTypes)) return '';
+	const assignments = (valueObjectType.properties ?? [])
+		.map((property) => `${JSON.stringify(property.name)}: ${toPublicValueExpression(property, `value.${property.name}`, 'refs', 'call', refTypes)}`)
+		.join(', ');
+	const callParameter = valueNeedsCall(valueObjectType, refTypes) ? ', call: WebPresenterCall' : '';
+	return `function ${toPublicValueObjectFunctionName(valueObjectType.name)}(value: ${valueObjectType.name}Snapshot, refs: WebPresenterRefs${callParameter}): ${valueObjectType.name} {
+\treturn { ...value${assignments.length === 0 ? '' : `, ${assignments}`} };
+}`;
+}
+
+function renderValueObjectToBridgeFunction(valueObjectType, refTypes) {
+	if (!valueContainsRef(valueObjectType)) return '';
+	const assignments = (valueObjectType.properties ?? [])
+		.map((property) => `${JSON.stringify(property.name)}: ${toBridgeValueExpression(property, `value.${property.name}`, 'refs', refTypes)}`)
+		.join(', ');
+	return `function ${toBridgeValueObjectFunctionName(valueObjectType.name)}(value: ${valueObjectType.name}, refs: unknown[]): ${valueObjectType.name}Snapshot {
+\treturn { ...value${assignments.length === 0 ? '' : `, ${assignments}`} };
+}`;
 }
 
 function renderSealedType(sealedType, refTypes) {
@@ -568,9 +716,9 @@ function renderParameters(parameters) {
 	return parameters
 		.map((parameter) => {
 			if (parameter.kind === 'callback') {
-				return `${parameter.name}: ${callbackTsType(parameter)}`;
+				return `${tsIdentifier(parameter.name)}: ${callbackTsType(parameter)}`;
 			}
-			return `${parameter.name}: ${publicTsType(parameter)}`;
+			return `${tsIdentifier(parameter.name)}: ${publicTsType(parameter)}`;
 		})
 		.join(', ');
 }
@@ -596,7 +744,7 @@ function renderActionInitializer(action) {
 
 function renderCreateArgsJson(parameters) {
 	if (parameters.length === 0) return "'{}'";
-	return `JSON.stringify({ ${parameters.map((parameter) => parameter.name).join(', ')} })`;
+	return `JSON.stringify({ ${parameters.map((parameter) => renderObjectProperty(parameter.name, tsIdentifier(parameter.name))).join(', ')} })`;
 }
 
 function renderCallbacksArray(callbackParameters) {
@@ -605,31 +753,33 @@ function renderCallbacksArray(callbackParameters) {
 
 function renderCallbackValue(parameter) {
 	const args = parameter.args ?? [];
-	if (!args.some((arg) => isSealed(arg))) return parameter.name;
-	const parameters = args.map((arg) => `${arg.name}: ${callbackNativeTsType(arg)}`).join(', ');
+	const parameterName = tsIdentifier(parameter.name);
+	if (!args.some((arg) => isSealed(arg) || isValueObject(arg))) return parameterName;
+	const parameters = args.map((arg) => `${tsIdentifier(arg.name)}: ${callbackNativeTsType(arg)}`).join(', ');
 	const invocationArgs = args.map((arg) => renderCallbackInvocationArg(arg)).join(', ');
-	const callback = `(${parameters}) => ${parameter.name}(${invocationArgs})`;
+	const callback = `(${parameters}) => ${parameterName}(${invocationArgs})`;
 	if (isNullable(parameter)) {
-		return `${parameter.name} === null ? null : (${callback})`;
+		return `${parameterName} === null ? null : (${callback})`;
 	}
 	return callback;
 }
 
 function callbackNativeTsType(arg) {
-	if (isSealed(arg)) return isNullable(arg) ? 'string | null' : 'string';
+	if (isSealed(arg) || isValueObject(arg)) return isNullable(arg) ? 'string | null' : 'string';
 	return valueTsType(arg);
 }
 
 function renderCallbackInvocationArg(arg) {
-	if (!isSealed(arg)) return arg.name;
+	const argName = tsIdentifier(arg.name);
+	if (!isSealed(arg) && !isValueObject(arg)) return argName;
 	if (isNullable(arg)) {
-		return `(${arg.name} === null ? null : JSON.parse(${arg.name}) as ${arg.tsType})`;
+		return `(${argName} === null ? null : JSON.parse(${argName}) as ${arg.tsType})`;
 	}
-	return `JSON.parse(${arg.name}) as ${arg.tsType}`;
+	return `JSON.parse(${argName}) as ${arg.tsType}`;
 }
 
 function renderCallbackParameters(parameter) {
-	return parameter.args.map((arg) => `${arg.name}: ${publicTsType(arg)}`).join(', ');
+	return parameter.args.map((arg) => `${tsIdentifier(arg.name)}: ${publicTsType(arg)}`).join(', ');
 }
 
 function callbackTsType(parameter) {
@@ -638,7 +788,7 @@ function callbackTsType(parameter) {
 }
 
 function renderActionParameters(action) {
-	return action.args.map((arg) => `${arg.name}: ${publicTsType(arg)}`).join(', ');
+	return action.args.map((arg) => `${tsIdentifier(arg.name)}: ${publicTsType(arg)}`).join(', ');
 }
 
 function renderActionArgsObject(action) {
@@ -651,7 +801,9 @@ function renderMethodArgsObject(method) {
 }
 
 function renderActionArgument(arg) {
-	return `${arg.name}: ${toBridgeValueExpression(arg, arg.name, 'refs', [...refTypesByName.values()])}`;
+	return renderObjectProperty(arg.name, toBridgeValueExpression(arg, tsIdentifier(arg.name), 'refs', [...refTypesByName.values()]), {
+		allowShorthand: false
+	});
 }
 
 function renderSnapshotAssignment(property, refTypes) {
@@ -695,6 +847,7 @@ function initialValue(property, refTypes) {
 	if (isNullable(property)) return 'null';
 	if (isEnum(property)) return JSON.stringify((property.values ?? [''])[0]);
 	if (isSealed(property)) return initialSealedValue(property, refTypes);
+	if (isValueObject(property)) return initialValueObjectValue(property, refTypes);
 	if (isArray(property)) return '[]';
 	const stateCodec = stateCodecFor(property);
 	if (stateCodec !== undefined) return stateCodec.initialValue(property);
@@ -717,6 +870,11 @@ function initialValue(property, refTypes) {
 		default:
 			return 'null';
 	}
+}
+
+function initialValueObjectValue(property, refTypes) {
+	const fields = (property.properties ?? []).map((field) => `${JSON.stringify(field.name)}: ${initialValue(field, refTypes)}`);
+	return `{ ${fields.join(', ')} }`;
 }
 
 function initialSealedValue(property, refTypes) {
@@ -757,7 +915,9 @@ function snapshotTsType(item) {
 					? stateCodec.snapshotType(item)
 					: isSealed(item)
 						? sealedSnapshotTypeName(item.tsType)
-						: item.tsType;
+						: isValueObject(item)
+							? `${item.tsType}Snapshot`
+							: item.tsType;
 	return nullableTsType(baseType, item);
 }
 
@@ -808,6 +968,10 @@ function toPublicNonNullValueExpression(item, valueExpression, refsExpression, c
 		const callArgument = sealedNeedsCall(sealedType, refTypes) ? `, ${callExpression}` : '';
 		return `${toPublicSealedFunctionName(item.tsType)}(${valueExpression}, ${refsExpression}${callArgument})`;
 	}
+	if (isValueObject(item)) {
+		const callArgument = valueNeedsCall(item, refTypes) ? `, ${callExpression}` : '';
+		return `${toPublicValueObjectFunctionName(item.tsType)}(${valueExpression}, ${refsExpression}${callArgument})`;
+	}
 	return valueExpression;
 }
 
@@ -830,6 +994,7 @@ function toBridgeNonNullValueExpression(item, valueExpression, refsExpression, r
 		return stateCodec.toBridgeExpression(item, valueExpression, refsExpression, refTypes, visitedRefs);
 	}
 	if (isSealed(item)) return `${toBridgeSealedFunctionName(item.tsType)}(${valueExpression}, ${refsExpression})`;
+	if (isValueObject(item)) return `${toBridgeValueObjectFunctionName(item.tsType)}(${valueExpression}, ${refsExpression})`;
 	return valueExpression;
 }
 
@@ -870,6 +1035,9 @@ function valueContainsRef(item, visitedRefs = new Set()) {
 			(variant.properties ?? []).some((property) => valueContainsRef(property, visitedRefs))
 		);
 	}
+	if (isValueObject(item)) {
+		return (item.properties ?? []).some((property) => valueContainsRef(property, visitedRefs));
+	}
 	if ((item.properties ?? []).length > 0) {
 		if (visitedRefs.has(item.tsType)) return false;
 		visitedRefs.add(item.tsType);
@@ -894,6 +1062,11 @@ function valueNeedsPublicConversion(item, refTypes, visitedRefs = new Set()) {
 			(variant.properties ?? []).some((property) => valueNeedsPublicConversion(property, refTypes, visitedRefs))
 		);
 	}
+	if (isValueObject(item)) {
+		return (item.properties ?? []).some((property) =>
+			valueNeedsPublicConversion(property, refTypes, visitedRefs)
+		);
+	}
 	if ((item.properties ?? []).length > 0) {
 		if (visitedRefs.has(item.tsType)) return false;
 		visitedRefs.add(item.tsType);
@@ -912,6 +1085,9 @@ function valueNeedsCall(item, refTypes, visitedRefs = new Set()) {
 	const stateCodec = stateCodecFor(item);
 	if (stateCodec !== undefined) return stateCodec.needsCall === true || valueNeedsCall(stateCodec.content(item), refTypes, visitedRefs);
 	if (isSealed(item) || Array.isArray(item.variants)) return sealedNeedsCall(findSealedType(item), refTypes, visitedRefs);
+	if (isValueObject(item)) {
+		return (item.properties ?? []).some((property) => valueNeedsCall(property, refTypes, visitedRefs));
+	}
 	return false;
 }
 
@@ -946,10 +1122,33 @@ function toBridgeSealedFunctionName(typeName) {
 	return `toBridge${typeName}`;
 }
 
+function toPublicValueObjectFunctionName(typeName) {
+	return `toPublic${typeName}`;
+}
+
+function toBridgeValueObjectFunctionName(typeName) {
+	return `toBridge${typeName}`;
+}
+
+function tsIdentifier(name) {
+	const sanitized = String(name).replace(/[^A-Za-z0-9_$]/g, '_');
+	const prefixed = /^[A-Za-z_$]/.test(sanitized) ? sanitized : `_${sanitized}`;
+	return tsReservedWords.has(prefixed) ? `${prefixed}_` : prefixed;
+}
+
+function renderObjectProperty(name, expression, options = {}) {
+	if (tsIdentifier(name) === name && !tsReservedWords.has(name)) {
+		if (options.allowShorthand !== false && expression === name) return name;
+		return `${name}: ${expression}`;
+	}
+	return `${JSON.stringify(name)}: ${expression}`;
+}
+
 function isValue(item) {
 	return (
 		item?.kind === undefined ||
 		item.kind === 'value' ||
+		isValueObject(item) ||
 		isEnum(item) ||
 		isSealed(item) ||
 		isArray(item) ||
@@ -959,6 +1158,10 @@ function isValue(item) {
 
 function isRef(item) {
 	return item?.kind === 'ref';
+}
+
+function isValueObject(item) {
+	return item?.kind === 'valueObject';
 }
 
 function isEnum(item) {

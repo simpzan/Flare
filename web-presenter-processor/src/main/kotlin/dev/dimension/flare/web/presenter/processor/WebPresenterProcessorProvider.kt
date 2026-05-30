@@ -85,12 +85,17 @@ private class WebPresenterProcessor(
             primaryConstructor
                 ?.parameters
                 .orEmpty()
-                .map { parameter ->
+                .mapNotNull { parameter ->
                     parseArgument(
                         parameter = parameter,
                         errorTarget = primaryConstructor ?: declaration,
                         context = "@WebPresenter constructor parameter",
-                    ) ?: return null
+                        logUnsupported = !parameter.hasDefault,
+                    ) ?: if (parameter.hasDefault) {
+                        null
+                    } else {
+                        return null
+                    }
                 }
 
         val presenterName =
@@ -99,10 +104,7 @@ private class WebPresenterProcessor(
                 ?.arguments
                 ?.firstOrNull { it.name?.asString() == "name" }
                 ?.value as? String
-        if (presenterName.isNullOrBlank()) {
-            logger.error("@WebPresenter name cannot be blank.", declaration)
-            return null
-        }
+                ?: declaration.simpleName.asString().removeSuffix("Presenter").replaceFirstChar(Char::lowercaseChar)
 
         val stateType = presenterStateType(declaration)
         if (stateType == null) {
@@ -157,17 +159,27 @@ private class WebPresenterProcessor(
         )
     }
 
-    private fun presenterStateType(declaration: KSClassDeclaration): KSType? =
-        declaration.superTypes
+    private fun presenterStateType(
+        declaration: KSClassDeclaration,
+        visited: Set<String> = emptySet(),
+    ): KSType? {
+        val qualifiedName = declaration.qualifiedName?.asString()
+        if (qualifiedName != null && qualifiedName in visited) return null
+        val nextVisited = if (qualifiedName == null) visited else visited + qualifiedName
+        return declaration.superTypes
             .map { it.resolve() }
-            .firstOrNull { type ->
-                (type.declaration as? KSClassDeclaration)
-                    ?.qualifiedName
-                    ?.asString() == PRESENTER_BASE
-            }?.arguments
-            ?.firstOrNull()
-            ?.type
-            ?.resolve()
+            .firstNotNullOfOrNull { type ->
+                val superDeclaration = type.declaration as? KSClassDeclaration ?: return@firstNotNullOfOrNull null
+                if (superDeclaration.qualifiedName?.asString() == PRESENTER_BASE) {
+                    type.arguments
+                        .firstOrNull()
+                        ?.type
+                        ?.resolve()
+                } else {
+                    presenterStateType(superDeclaration, nextVisited)
+                }
+            }
+    }
 
     private fun parseProperty(property: KSPropertyDeclaration): PropertyModel? {
         val name = property.simpleName.asString()
@@ -182,6 +194,7 @@ private class WebPresenterProcessor(
             webType = value.webType,
             enum = value.enum,
             sealed = value.sealed,
+            valueObject = value.valueObject,
             ref = value.ref,
             array = value.array,
             uiState = value.uiState,
@@ -228,13 +241,16 @@ private class WebPresenterProcessor(
         errorTarget: KSAnnotated,
         context: String,
         allowRef: Boolean = false,
+        logUnsupported: Boolean = true,
     ): ArgumentModel? {
         val parameterName = parameter.name?.asString()
         val type = parameter.type.resolve()
         val value = typeAnalyzer.value(type, allowRef = allowRef)
         val callback = typeAnalyzer.callback(type)
         if (parameterName == null || (value == null && callback == null)) {
-            logger.error("Unsupported $context.", errorTarget)
+            if (logUnsupported) {
+                logger.error("Unsupported $context.", errorTarget)
+            }
             return null
         }
         return ArgumentModel(
@@ -242,6 +258,7 @@ private class WebPresenterProcessor(
             webType = value?.webType,
             enum = value?.enum,
             sealed = value?.sealed,
+            valueObject = value?.valueObject,
             ref = value?.ref,
             callback = callback,
             array = value?.array,
@@ -285,6 +302,7 @@ internal object WebPresenterRenderer {
                     .flatMap { it.referencedStateCodecValues() }
                     .distinctBy { "${it.codec.kind}:${it.type}" }
             val allSealeds = presenters.flatMap { it.referencedSealeds() }.distinctBy { it.type }
+            val allValueObjects = presenters.flatMap { it.referencedValueObjects() }.distinctBy { it.type }
             val inputSealedTypes = presenters.flatMap { it.referencedInputSealeds() }.map { it.type }.toSet()
             val allCallbackParameters =
                 presenters
@@ -353,6 +371,10 @@ internal object WebPresenterRenderer {
                     sealed = sealed,
                     renderDecoder = sealed.type in inputSealedTypes,
                 )
+                appendLine()
+            }
+            allValueObjects.forEach { valueObject ->
+                appendValueObjectJsonFunctions(valueObject)
                 appendLine()
             }
             allArrays.forEach { array ->
@@ -712,7 +734,7 @@ internal object WebPresenterRenderer {
             appendLine("            put($SEALED_DISCRIMINATOR_JSON, ${variant.tag.kotlinString()})")
             variant.properties.forEach { property ->
                 appendPutValue(
-                    key = property.name.kotlinString(),
+                    key = property.bridgeName.kotlinString(),
                     value = property.valueModel(),
                     valueExpression = "value.${property.name}",
                     refsName = "refs",
@@ -740,7 +762,7 @@ internal object WebPresenterRenderer {
                         "            ${property.name} = ${
                             property.valueModel().readJsonExpression(
                                 objectName = "json",
-                                argumentName = property.name,
+                                argumentName = property.bridgeName,
                                 refsName = "refs",
                             )
                         },",
@@ -751,6 +773,43 @@ internal object WebPresenterRenderer {
         }
         appendLine("        else -> error(\"Unknown ${sealed.typeName} variant: \$type\")")
         appendLine("    }")
+        appendLine("}")
+    }
+
+    private fun StringBuilder.appendValueObjectJsonFunctions(valueObject: ValueObjectModel) {
+        appendLine("private fun ${valueObject.encoderName()}(")
+        appendLine("    value: ${valueObject.type},")
+        appendLine("    refs: MutableList<JsReference<Any>>,")
+        appendLine("): JsonElement =")
+        appendLine("    buildJsonObject {")
+        valueObject.properties.forEach { property ->
+            appendPutValue(
+                key = property.bridgeName.kotlinString(),
+                value = property.valueModel(),
+                valueExpression = "value.${property.name}",
+                refsName = "refs",
+                indent = "        ",
+            )
+        }
+        appendLine("    }")
+        appendLine()
+        appendLine(
+            "private fun ${valueObject.decoderName()}(value: JsonElement, refs: JsArray<JsReference<Any>>): ${valueObject.type} {",
+        )
+        appendLine("    val json = value.jsonObject")
+        appendLine("    return ${valueObject.type}(")
+        valueObject.properties.forEach { property ->
+            appendLine(
+                "        ${property.name} = ${
+                    property.valueModel().readJsonExpression(
+                        objectName = "json",
+                        argumentName = property.bridgeName,
+                        refsName = "refs",
+                    )
+                },",
+            )
+        }
+        appendLine("    )")
         appendLine("}")
     }
 
@@ -845,6 +904,7 @@ internal data class PropertyModel(
     val webType: WebType?,
     val enum: EnumModel? = null,
     val sealed: SealedModel? = null,
+    val valueObject: ValueObjectModel? = null,
     val ref: RefModel?,
     val array: ArrayModel? = null,
     val uiState: UiStateModel? = null,
@@ -863,6 +923,7 @@ internal data class ArgumentModel(
     val webType: WebType?,
     val enum: EnumModel? = null,
     val sealed: SealedModel? = null,
+    val valueObject: ValueObjectModel? = null,
     val ref: RefModel?,
     val callback: CallbackModel?,
     val array: ArrayModel? = null,
@@ -893,9 +954,11 @@ internal data class SealedVariantModel(
 
 internal data class SealedPropertyModel(
     val name: String,
+    val bridgeName: String = name,
     val webType: WebType?,
     val enum: EnumModel? = null,
     val sealed: SealedModel? = null,
+    val valueObject: ValueObjectModel? = null,
     val ref: RefModel? = null,
     val array: ArrayModel? = null,
     val uiState: UiStateModel? = null,
@@ -923,6 +986,7 @@ internal data class RefPropertyModel(
     val webType: WebType?,
     val enum: EnumModel? = null,
     val sealed: SealedModel? = null,
+    val valueObject: ValueObjectModel? = null,
     val ref: RefModel? = null,
     val array: ArrayModel? = null,
     val uiState: UiStateModel? = null,
@@ -936,10 +1000,30 @@ internal data class RefMethodModel(
     val returnValue: ReturnModel?,
 )
 
+internal data class ValueObjectModel(
+    val type: String,
+    val typeName: String,
+    val properties: List<ValueObjectPropertyModel>,
+)
+
+internal data class ValueObjectPropertyModel(
+    val name: String,
+    val bridgeName: String = name,
+    val webType: WebType?,
+    val enum: EnumModel? = null,
+    val sealed: SealedModel? = null,
+    val valueObject: ValueObjectModel? = null,
+    val array: ArrayModel? = null,
+    val uiState: UiStateModel? = null,
+    val pagingState: PagingStateModel? = null,
+    val nullable: Boolean = false,
+)
+
 internal data class ReturnModel(
     val webType: WebType?,
     val enum: EnumModel? = null,
     val sealed: SealedModel? = null,
+    val valueObject: ValueObjectModel? = null,
     val ref: RefModel?,
     val array: ArrayModel? = null,
     val uiState: UiStateModel? = null,
@@ -956,6 +1040,7 @@ internal data class CallbackArgumentModel(
     val webType: WebType?,
     val enum: EnumModel? = null,
     val sealed: SealedModel? = null,
+    val valueObject: ValueObjectModel? = null,
     val array: ArrayModel? = null,
     val uiState: UiStateModel? = null,
     val pagingState: PagingStateModel? = null,
@@ -1292,6 +1377,7 @@ internal data class WebValueModel(
     val webType: WebType? = null,
     val enum: EnumModel? = null,
     val sealed: SealedModel? = null,
+    val valueObject: ValueObjectModel? = null,
     val ref: RefModel? = null,
     val array: ArrayModel? = null,
     val uiState: UiStateModel? = null,
@@ -1317,6 +1403,7 @@ private fun PropertyModel.valueModel(): WebValueModel =
         webType = webType,
         enum = enum,
         sealed = sealed,
+        valueObject = valueObject,
         ref = ref,
         array = array,
         uiState = uiState,
@@ -1329,6 +1416,7 @@ private fun ArgumentModel.valueModel(): WebValueModel =
         webType = webType,
         enum = enum,
         sealed = sealed,
+        valueObject = valueObject,
         ref = ref,
         array = array,
         uiState = uiState,
@@ -1341,6 +1429,7 @@ private fun SealedPropertyModel.valueModel(): WebValueModel =
         webType = webType,
         enum = enum,
         sealed = sealed,
+        valueObject = valueObject,
         ref = ref,
         array = array,
         uiState = uiState,
@@ -1353,7 +1442,20 @@ private fun RefPropertyModel.valueModel(): WebValueModel =
         webType = webType,
         enum = enum,
         sealed = sealed,
+        valueObject = valueObject,
         ref = ref,
+        array = array,
+        uiState = uiState,
+        pagingState = pagingState,
+        nullable = nullable,
+    )
+
+private fun ValueObjectPropertyModel.valueModel(): WebValueModel =
+    WebValueModel(
+        webType = webType,
+        enum = enum,
+        sealed = sealed,
+        valueObject = valueObject,
         array = array,
         uiState = uiState,
         pagingState = pagingState,
@@ -1365,6 +1467,7 @@ private fun ReturnModel.valueModel(): WebValueModel =
         webType = webType,
         enum = enum,
         sealed = sealed,
+        valueObject = valueObject,
         ref = ref,
         array = array,
         uiState = uiState,
@@ -1377,6 +1480,7 @@ private fun CallbackArgumentModel.valueModel(): WebValueModel =
         webType = webType,
         enum = enum,
         sealed = sealed,
+        valueObject = valueObject,
         array = array,
         uiState = uiState,
         pagingState = pagingState,
@@ -1405,17 +1509,28 @@ private fun PresenterModel.referencedSealeds(): List<SealedModel> =
         }
     }
 
+private fun PresenterModel.referencedValueObjects(): List<ValueObjectModel> =
+    buildList {
+        parameters.forEach { it.valueModel().collectValueObjects(this) }
+        parameters.mapNotNull { it.callback }.flatMap { it.args }.forEach { it.valueModel().collectValueObjects(this) }
+        properties.forEach { it.valueModel().collectValueObjects(this) }
+        actions.forEach { action ->
+            action.args.forEach { it.valueModel().collectValueObjects(this) }
+            action.returnValue?.valueModel()?.collectValueObjects(this)
+        }
+    }
+
 private fun PresenterModel.referencedInputSealeds(): List<SealedModel> =
     buildList {
         parameters
             .filter { it.callback == null }
-            .forEach { it.valueModel().collectSealeds(this) }
+            .forEach { it.valueModel().collectInputSealeds(this) }
         actions.forEach { action ->
-            action.args.forEach { it.valueModel().collectSealeds(this) }
+            action.args.forEach { it.valueModel().collectInputSealeds(this) }
         }
         referencedRefs().forEach { ref ->
             ref.methods.forEach { method ->
-                method.args.forEach { it.valueModel().collectSealeds(this) }
+                method.args.forEach { it.valueModel().collectInputSealeds(this) }
             }
         }
     }
@@ -1461,6 +1576,20 @@ private fun MutableList<SealedModel>.addSealed(sealed: SealedModel) {
     }
 }
 
+private fun MutableList<SealedModel>.addInputSealed(sealed: SealedModel) {
+    if (any { it.type == sealed.type }) return
+    add(sealed)
+    sealed.variants.forEach { variant ->
+        variant.properties.forEach { it.valueModel().collectInputSealeds(this) }
+    }
+}
+
+private fun MutableList<ValueObjectModel>.addValueObject(valueObject: ValueObjectModel) {
+    if (any { it.type == valueObject.type }) return
+    add(valueObject)
+    valueObject.properties.forEach { it.valueModel().collectValueObjects(this) }
+}
+
 private fun MutableList<ArrayModel>.addArray(array: ArrayModel) {
     if (any { it.type == array.type }) return
     add(array)
@@ -1476,6 +1605,7 @@ private fun MutableList<StateCodecValue>.addStateCodecValue(value: StateCodecVal
 private fun WebValueModel.collectRefs(refs: MutableList<RefModel>) {
     ref?.let(refs::addRef)
     sealed?.variants?.forEach { variant -> variant.properties.forEach { it.valueModel().collectRefs(refs) } }
+    valueObject?.properties?.forEach { it.valueModel().collectRefs(refs) }
     array?.item?.collectRefs(refs)
     stateCodecValue()?.content?.collectRefs(refs)
 }
@@ -1490,8 +1620,31 @@ private fun WebValueModel.collectSealeds(sealeds: MutableList<SealedModel>) {
             method.returnValue?.valueModel()?.collectSealeds(sealeds)
         }
     }
+    valueObject?.properties?.forEach { it.valueModel().collectSealeds(sealeds) }
     array?.item?.collectSealeds(sealeds)
     stateCodecValue()?.content?.collectSealeds(sealeds)
+}
+
+private fun WebValueModel.collectInputSealeds(sealeds: MutableList<SealedModel>) {
+    sealed?.let(sealeds::addInputSealed)
+    valueObject?.properties?.forEach { it.valueModel().collectInputSealeds(sealeds) }
+    array?.item?.collectInputSealeds(sealeds)
+    stateCodecValue()?.content?.collectInputSealeds(sealeds)
+}
+
+private fun WebValueModel.collectValueObjects(valueObjects: MutableList<ValueObjectModel>) {
+    valueObject?.let(valueObjects::addValueObject)
+    sealed?.variants?.forEach { variant -> variant.properties.forEach { it.valueModel().collectValueObjects(valueObjects) } }
+    ref?.let { ref ->
+        if (ref.kind == RefModelKind.Presenter) return@let
+        ref.properties.forEach { it.valueModel().collectValueObjects(valueObjects) }
+        ref.methods.forEach { method ->
+            method.args.forEach { it.valueModel().collectValueObjects(valueObjects) }
+            method.returnValue?.valueModel()?.collectValueObjects(valueObjects)
+        }
+    }
+    array?.item?.collectValueObjects(valueObjects)
+    stateCodecValue()?.content?.collectValueObjects(valueObjects)
 }
 
 private fun WebValueModel.collectArrays(arrays: MutableList<ArrayModel>) {
@@ -1505,6 +1658,7 @@ private fun WebValueModel.collectArrays(arrays: MutableList<ArrayModel>) {
         }
     }
     sealed?.variants?.forEach { variant -> variant.properties.forEach { it.valueModel().collectArrays(arrays) } }
+    valueObject?.properties?.forEach { it.valueModel().collectArrays(arrays) }
     stateCodecValue()?.content?.collectArrays(arrays)
 }
 
@@ -1519,6 +1673,7 @@ private fun WebValueModel.collectStateCodecValues(values: MutableList<StateCodec
         }
     }
     sealed?.variants?.forEach { variant -> variant.properties.forEach { it.valueModel().collectStateCodecValues(values) } }
+    valueObject?.properties?.forEach { it.valueModel().collectStateCodecValues(values) }
     array?.item?.collectStateCodecValues(values)
 }
 
@@ -1620,6 +1775,21 @@ private fun StringBuilder.appendValueManifest(
         appendRefManifestDetails(ref)
         return
     }
+    value.valueObject?.let { valueObject ->
+        append("\"kind\": \"valueObject\", \"tsType\": ${valueObject.typeName.jsonString()}, ")
+        append("\"properties\": [")
+        valueObject.properties.forEachIndexed { index, property ->
+            append("{ \"name\": ${property.bridgeName.jsonString()}, ")
+            appendValueManifest(property.valueModel(), includeValueKind = false)
+            append(" }")
+            if (index != valueObject.properties.lastIndex) {
+                append(", ")
+            }
+        }
+        append("]")
+        appendNullable(value.nullable)
+        return
+    }
     value.array?.let { array ->
         append("\"kind\": \"array\", \"item\": { ")
         appendValueManifest(array.item, includeValueKind = true)
@@ -1645,7 +1815,7 @@ private fun StringBuilder.appendValueManifest(
         append("\"tag\": ${variant.tag.jsonString()}, ")
         append("\"properties\": [")
         variant.properties.forEachIndexed { propertyIndex, property ->
-            append("{ \"name\": ${property.name.jsonString()}, ")
+            append("{ \"name\": ${property.bridgeName.jsonString()}, ")
             appendValueManifest(property.valueModel(), includeValueKind = false)
             append(" }")
             if (propertyIndex != variant.properties.lastIndex) {
@@ -1735,6 +1905,13 @@ private fun WebValueModel.readJsonElementExpression(
             "${it.decoderName()}(requireNotNull($elementExpression), $refsName)"
         }
     }
+    valueObject?.let {
+        return if (nullable) {
+            "$elementExpression?.takeUnless { it == JsonNull }?.let { value -> ${it.decoderName()}(value, $refsName) }"
+        } else {
+            "${it.decoderName()}(requireNotNull($elementExpression), $refsName)"
+        }
+    }
     ref?.let {
         return if (nullable) {
             "$elementExpression?.takeUnless { it == JsonNull }?.let { value -> requireNotNull($refsName[webPresenterRefIndex(value)]).get() as ${it.type} }"
@@ -1743,10 +1920,10 @@ private fun WebValueModel.readJsonElementExpression(
         }
     }
     array?.let {
-        val expression = "$elementExpression?.takeUnless { it == JsonNull }?.jsonArray?.map { item -> ${it.item.readJsonElementExpression(
-            "item",
+        val expression = "$elementExpression?.takeUnless { it == JsonNull }?.jsonArray?.map { item -> run { val itemOrNull: JsonElement? = item; ${it.item.readJsonElementExpression(
+            "itemOrNull",
             refsName,
-        )} }"
+        )} } }"
         return if (nullable) {
             expression
         } else {
@@ -1793,6 +1970,14 @@ private fun WebValueModel.writeJsonElementExpression(
             }
         }
 
+        valueObject != null -> {
+            if (nullable) {
+                "$valueExpression?.let { ${valueObject.encoderName()}(it, $refsName) } ?: JsonNull"
+            } else {
+                "${valueObject.encoderName()}($valueExpression, $refsName)"
+            }
+        }
+
         ref != null -> {
             if (nullable) {
                 "$valueExpression?.let { ${ref.encoderName()}(it, $refsName) } ?: JsonNull"
@@ -1833,6 +2018,16 @@ private fun SealedModel.writeJsonStringExpression(
         "${encoderName()}($valueExpression, mutableListOf()).toString()"
     }
 
+private fun ValueObjectModel.writeJsonStringExpression(
+    valueExpression: String,
+    nullable: Boolean,
+): String =
+    if (nullable) {
+        "$valueExpression?.let { ${encoderName()}(it, mutableListOf()).toString() }"
+    } else {
+        "${encoderName()}($valueExpression, mutableListOf()).toString()"
+    }
+
 private fun WebType.readJsonElementExpression(
     elementExpression: String,
     nullable: Boolean = false,
@@ -1859,6 +2054,10 @@ private fun SealedModel.encoderName(): String = "encode${type.toKotlinIdentifier
 
 private fun SealedModel.decoderName(): String = "decode${type.toKotlinIdentifierSuffix()}WebSealed"
 
+private fun ValueObjectModel.encoderName(): String = "encode${type.toKotlinIdentifierSuffix()}WebValueObject"
+
+private fun ValueObjectModel.decoderName(): String = "decode${type.toKotlinIdentifierSuffix()}WebValueObject"
+
 private fun ArrayModel.encoderName(): String = "encode${type.toKotlinIdentifierSuffix()}WebArray"
 
 private fun WebValueModel.kotlinType(): String =
@@ -1866,6 +2065,7 @@ private fun WebValueModel.kotlinType(): String =
         webType != null -> webType.kotlinType
         enum != null -> enum.type
         sealed != null -> sealed.type
+        valueObject != null -> valueObject.type
         ref != null -> ref.type
         array != null -> array.type
         stateCodecValue() != null -> requireNotNull(stateCodecValue()).type
@@ -1900,6 +2100,9 @@ private class WebTypeAnalyzer(
         sealed(type, visited)?.let {
             return WebValueModel(sealed = it, nullable = type.isMarkedNullable)
         }
+        valueObject(type, visited)?.let {
+            return WebValueModel(valueObject = it, nullable = type.isMarkedNullable)
+        }
         if (allowRef) {
             ref(type, visited)?.let {
                 return WebValueModel(ref = it, nullable = type.isMarkedNullable)
@@ -1918,6 +2121,7 @@ private class WebTypeAnalyzer(
             webType = value.webType,
             enum = value.enum,
             sealed = value.sealed,
+            valueObject = value.valueObject,
             ref = value.ref,
             array = value.array,
             uiState = value.uiState,
@@ -1942,6 +2146,7 @@ private class WebTypeAnalyzer(
                         webType = value.webType,
                         enum = value.enum,
                         sealed = value.sealed,
+                        valueObject = value.valueObject,
                         array = value.array,
                         uiState = value.uiState,
                         pagingState = value.pagingState,
@@ -1973,7 +2178,7 @@ private class WebTypeAnalyzer(
         if (declaration.classKind != ClassKind.ENUM_CLASS) return null
         return EnumModel(
             type = declaration.qualifiedName?.asString() ?: return null,
-            typeName = declaration.simpleName.asString(),
+            typeName = declaration.webTypeName(),
             values =
                 declaration.declarations
                     .filterIsInstance<KSClassDeclaration>()
@@ -1993,7 +2198,7 @@ private class WebTypeAnalyzer(
         if (qualifiedName in visited) {
             return SealedModel(
                 type = qualifiedName,
-                typeName = declaration.simpleName.asString(),
+                typeName = declaration.webTypeName(),
                 variants = emptyList(),
             )
         }
@@ -2008,7 +2213,7 @@ private class WebTypeAnalyzer(
         if (variants.isEmpty() || variants.size != leafSubclasses.size) return null
         return SealedModel(
             type = qualifiedName,
-            typeName = declaration.simpleName.asString(),
+            typeName = declaration.webTypeName(),
             variants = variants,
         )
     }
@@ -2027,17 +2232,20 @@ private class WebTypeAnalyzer(
                 .filter { it.isVal || it.isVar }
                 .mapNotNull { parameter ->
                     val parameterName = parameter.name?.asString() ?: return null
-                    if (parameterName == SEALED_DISCRIMINATOR) return@mapNotNull null
                     val propertyDeclaration =
                         declaration.getAllProperties().firstOrNull { it.simpleName.asString() == parameterName }
+                    val bridgeName = parameter.serialName() ?: propertyDeclaration?.serialName() ?: parameterName
+                    if (parameterName == SEALED_DISCRIMINATOR && bridgeName == SEALED_DISCRIMINATOR) return@mapNotNull null
                     if (propertyDeclaration?.isBridgeVisible() == false) return@mapNotNull null
                     val parameterType = parameter.type.resolve()
                     val value = value(parameterType, visited = visited, allowRef = true) ?: return@mapNotNull null
                     SealedPropertyModel(
                         name = parameterName,
+                        bridgeName = bridgeName,
                         webType = value.webType,
                         enum = value.enum,
                         sealed = value.sealed,
+                        valueObject = value.valueObject,
                         ref = value.ref,
                         array = value.array,
                         uiState = value.uiState,
@@ -2047,9 +2255,55 @@ private class WebTypeAnalyzer(
                 }.sortedBy { it.name }
         return SealedVariantModel(
             type = qualifiedName,
-            typeName = declaration.simpleName.asString(),
+            typeName = declaration.webTypeName(),
             tag = declaration.simpleName.asString(),
             objectLike = declaration.classKind == ClassKind.OBJECT,
+            properties = properties,
+        )
+    }
+
+    private fun valueObject(
+        type: KSType,
+        visited: Set<String>,
+    ): ValueObjectModel? {
+        val declaration = type.declaration as? KSClassDeclaration ?: return null
+        val qualifiedName = declaration.qualifiedName?.asString() ?: return null
+        if (qualifiedName !in webValueObjectTypes) return null
+        if (qualifiedName in visited) return null
+        if (declaration.primaryConstructor?.isBridgeVisible() == false) return null
+        val properties =
+            declaration
+                .primaryConstructor
+                ?.parameters
+                .orEmpty()
+                .filter { it.isVal || it.isVar }
+                .mapNotNull { parameter ->
+                    val parameterName = parameter.name?.asString() ?: return null
+                    val propertyDeclaration =
+                        declaration.getAllProperties().firstOrNull { it.simpleName.asString() == parameterName }
+                    if (propertyDeclaration?.isBridgeVisible() == false) return@mapNotNull null
+                    val parameterType = parameter.type.resolve()
+                    val value = value(parameterType, visited = visited + qualifiedName, allowRef = false)
+                        ?: return@mapNotNull null
+                    ValueObjectPropertyModel(
+                        name = parameterName,
+                        bridgeName = parameter.serialName() ?: propertyDeclaration?.serialName() ?: parameterName,
+                        webType = value.webType,
+                        enum = value.enum,
+                        sealed = value.sealed,
+                        valueObject = value.valueObject,
+                        array = value.array,
+                        uiState = value.uiState,
+                        pagingState = value.pagingState,
+                        nullable = parameterType.isMarkedNullable,
+                    )
+                }.sortedBy { it.name }
+        if (properties.size != declaration.primaryConstructor?.parameters.orEmpty().count { it.isVal || it.isVar }) {
+            return null
+        }
+        return ValueObjectModel(
+            type = qualifiedName,
+            typeName = declaration.webTypeName(),
             properties = properties,
         )
     }
@@ -2076,7 +2330,7 @@ private class WebTypeAnalyzer(
     ): RefModel =
         RefModel(
             type = type.kotlinTypeName(includeNullable = false),
-            typeName = declaration.simpleName.asString(),
+            typeName = declaration.webTypeName(),
             properties = emptyList(),
             methods = emptyList(),
             kind = kind,
@@ -2091,7 +2345,7 @@ private class WebTypeAnalyzer(
         if (qualifiedName in visited) {
             return RefModel(
                 type = type.kotlinTypeName(includeNullable = false),
-                typeName = declaration.simpleName.asString(),
+                typeName = declaration.webTypeName(),
                 properties = emptyList(),
                 methods = emptyList(),
             )
@@ -2103,7 +2357,7 @@ private class WebTypeAnalyzer(
 
         return RefModel(
             type = type.kotlinTypeName(includeNullable = false),
-            typeName = declaration.simpleName.asString(),
+            typeName = declaration.webTypeName(),
             properties = properties,
             methods = methods,
         )
@@ -2125,6 +2379,7 @@ private class WebTypeAnalyzer(
                     webType = value.webType,
                     enum = value.enum,
                     sealed = value.sealed,
+                    valueObject = value.valueObject,
                     ref = value.ref,
                     array = value.array,
                     uiState = value.uiState,
@@ -2182,6 +2437,7 @@ private class WebTypeAnalyzer(
                     webType = value?.webType,
                     enum = value?.enum,
                     sealed = value?.sealed,
+                    valueObject = value?.valueObject,
                     ref = value?.ref,
                     callback = callback,
                     array = value?.array,
@@ -2279,7 +2535,7 @@ private fun CallbackModel.kotlinParameterDeclarations(): String =
         val kotlinType =
             when {
                 argument.webType != null -> argument.webType.kotlinType
-                argument.enum != null || argument.sealed != null -> "String"
+                argument.enum != null || argument.sealed != null || argument.valueObject != null -> "String"
                 else -> error("Unsupported callback argument: ${argument.name}")
             }
         "${argument.name}: $kotlinType${if (argument.nullable) "?" else ""}"
@@ -2292,6 +2548,12 @@ private fun CallbackModel.kotlinArgumentList(): String =
         if (argument.enum == null) {
             argument.sealed?.let { sealed ->
                 return@joinToString sealed.writeJsonStringExpression(
+                    valueExpression = argument.name,
+                    nullable = argument.nullable,
+                )
+            }
+            argument.valueObject?.let { valueObject ->
+                return@joinToString valueObject.writeJsonStringExpression(
                     valueExpression = argument.name,
                     nullable = argument.nullable,
                 )
@@ -2316,6 +2578,13 @@ private fun KSFunctionDeclaration.returnsUnit(): Boolean =
 
 private fun KSDeclaration.hasAnnotation(shortName: String): Boolean = annotations.any { it.shortName.asString() == shortName }
 
+private fun KSAnnotated.serialName(): String? =
+    annotations
+        .firstOrNull { it.shortName.asString() == "SerialName" }
+        ?.arguments
+        ?.firstOrNull { it.name == null || it.name?.asString() == "value" }
+        ?.value as? String
+
 private fun KSDeclaration.isBridgeVisible(): Boolean =
     Modifier.PRIVATE !in modifiers &&
         Modifier.PROTECTED !in modifiers &&
@@ -2328,6 +2597,17 @@ private fun KSClassDeclaration.webStateTypeName(presenterDeclaration: KSClassDec
     } else {
         simpleName.asString()
     }
+}
+
+private fun KSClassDeclaration.webTypeName(): String {
+    val qualifiedName = qualifiedName?.asString() ?: return simpleName.asString()
+    val classSegments =
+        qualifiedName
+            .split('.')
+            .filter { it.firstOrNull()?.isUpperCase() == true }
+    return classSegments
+        .ifEmpty { listOf(simpleName.asString()) }
+        .joinToString("") { it.toKotlinIdentifierSuffix() }
 }
 
 private fun String.isIgnoredFunctionName(): Boolean = this in ignoredFunctionNames || matches(Regex("component\\d+"))
@@ -2380,6 +2660,10 @@ private const val SEALED_DISCRIMINATOR = "type"
 private val SEALED_DISCRIMINATOR_JSON = SEALED_DISCRIMINATOR.kotlinString()
 
 private val ignoredFunctionNames = setOf("<init>", "copy", "equals", "hashCode", "toString")
+private val webValueObjectTypes =
+    setOf(
+        "dev.dimension.flare.model.MicroBlogKey",
+    )
 private val platformReferencePackagePrefixes =
     listOf(
         "android.",

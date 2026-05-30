@@ -6,6 +6,7 @@ import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.okio.OkioSerializer
 import dev.dimension.flare.common.protobufSerializer
 import dev.dimension.flare.data.datastore.AppDataStore
+import dev.dimension.flare.data.datastore.createDataStoreCorruptionHandler
 import dev.dimension.flare.data.datastore.createDataStoreStorage
 import dev.dimension.flare.data.datastore.model.AppSettings
 import dev.dimension.flare.data.io.FileStorage
@@ -232,6 +233,7 @@ public class SettingsRepository internal constructor(
         serializer: OkioSerializer<T>,
     ): DataStore<T> =
         DataStoreFactory.create(
+            corruptionHandler = createDataStoreCorruptionHandler(serializer.defaultValue),
             storage =
                 createDataStoreStorage(
                     name = name,

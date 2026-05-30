@@ -41,6 +41,7 @@ import dev.dimension.flare.ui.presenter.home.TimelinePresenter
 import dev.dimension.flare.ui.presenter.home.UserState
 import dev.dimension.flare.ui.presenter.status.LogUserHistoryPresenter
 import dev.dimension.flare.ui.route.DeeplinkRoute
+import dev.dimension.flare.web.shared.WebIgnore
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -440,6 +441,7 @@ public abstract class ProfileState(
     public val isMe: UiState<Boolean>,
     public val actions: ImmutableList<ActionMenu>,
     public val myAccountKey: UiState<MicroBlogKey>,
+    @WebIgnore
     public val tabs: UiState<ImmutableList<Tab>>,
 ) {
     public abstract fun follow(userKey: MicroBlogKey)

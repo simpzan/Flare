@@ -149,6 +149,44 @@ test('generates dispatch refs type without complex references', async () => {
 	}
 });
 
+test('escapes reserved TypeScript parameter names', async () => {
+	const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'flare-web-presenters-'));
+
+	try {
+		const manifestPath = path.join(tmp, 'manifest.json');
+		const outDir = path.join(tmp, 'out');
+
+		await fs.writeFile(
+			manifestPath,
+			JSON.stringify({
+				presenters: [
+					{
+						name: 'search',
+						factory: 'createSearchPresenter',
+						stateType: 'SearchState',
+						parameters: [{ name: 'new', kind: 'value', tsType: 'string' }],
+						properties: [{ name: 'query', kind: 'value', tsType: 'string' }],
+						actions: [{ name: 'search', args: [{ name: 'new', kind: 'value', tsType: 'string' }] }]
+					}
+				]
+			})
+		);
+
+		await execFileAsync(process.execPath, [generatorPath, manifestPath, outDir]);
+
+		const generated = await fs.readFile(path.join(outDir, 'search.svelte.ts'), 'utf8');
+
+		assert.match(generated, /export function createSearchPresenter\(new_: string\): SearchState/);
+		assert.match(generated, /webPresenterCreate\('search', JSON\.stringify\(\{ "new": new_ \}\), \[\] as unknown as WebPresenterCallbacks\)/);
+		assert.match(generated, /search\(new_: string\): void;/);
+		assert.match(generated, /search: \(new_: string\) => dispatch\('search', \{ "new": new_ \}\)/);
+		assert.doesNotMatch(generated, /search\(new: string\)/);
+		assert.doesNotMatch(generated, /\(new: string\) =>/);
+	} finally {
+		await fs.rm(tmp, { recursive: true, force: true });
+	}
+});
+
 test('generates arbitrary reference facade properties and methods', async () => {
 	const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'flare-web-presenters-'));
 
