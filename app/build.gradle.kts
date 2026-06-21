@@ -21,7 +21,7 @@ plugins {
 
 flare {
     namespace = "dev.dimension.flare"
-    applicationId = "dev.dimension.flare"
+    applicationId = "com.simpzan.flare"
 }
 
 // START Non-FOSS component
