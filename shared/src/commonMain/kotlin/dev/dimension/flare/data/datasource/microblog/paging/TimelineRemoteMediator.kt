@@ -3,9 +3,11 @@
 package dev.dimension.flare.data.datasource.microblog.paging
 
 import androidx.paging.ExperimentalPagingApi
+import androidx.paging.LoadState
 import androidx.paging.LoadType
 import androidx.paging.PagingState
 import androidx.paging.RemoteMediator.MediatorResult
+import dev.dimension.flare.common.PlatformDispatchers
 import dev.dimension.flare.common.SnowflakeIdGenerator
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.data.database.cache.connect
@@ -15,6 +17,7 @@ import dev.dimension.flare.data.database.cache.model.DbPagingTimeline
 import dev.dimension.flare.data.database.cache.model.DbPagingTimelineWithStatus
 import dev.dimension.flare.data.database.cache.model.DbStatus
 import dev.dimension.flare.data.datasource.microblog.MixedRemoteMediator
+import dev.dimension.flare.data.repository.DebugRepository
 import dev.dimension.flare.data.translation.NoopPreTranslationService
 import dev.dimension.flare.data.translation.PreTranslationService
 import dev.dimension.flare.model.AccountType
@@ -26,9 +29,14 @@ import dev.dimension.flare.ui.model.asTimelinePostItem
 import dev.dimension.flare.ui.render.toUi
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -53,6 +61,7 @@ internal open class TimelineRemoteMediator(
     private val accountKeys: Set<MicroBlogKey> = emptySet(),
     private val refreshSession: HomeTimelineRefreshSessions.Session? = null,
     private val retainedHome: suspend () -> TimelineRemoteMediator? = { null },
+    private val manualAppend: Boolean = false,
 ) : BasePagingRemoteMediator<
         OffsetFromStartPagingKey,
         TimelinePageItem,
@@ -66,6 +75,10 @@ internal open class TimelineRemoteMediator(
     private val mixedPageLoader = (loader as? MixedRemoteMediator)?.pageLoader()
     private val ordersByTime = mixedPageLoader?.ordersByTime == true
     private val cachedNextKey = AtomicReference<CachedNextKey?>(null)
+    private val manualAppendMutex = Mutex()
+    private val mutableManualAppendState =
+        MutableStateFlow<LoadState>(LoadState.NotLoading(endOfPaginationReached = false))
+    internal val manualAppendState: StateFlow<LoadState> = mutableManualAppendState.asStateFlow()
 
     private data class CachedNextKey(
         val metadata: DbPagingKey,
@@ -88,7 +101,14 @@ internal open class TimelineRemoteMediator(
     override suspend fun initialize(): InitializeAction {
         val hasCache = database.pagingTimelineDao().anyPaging(pagingKey)
         if (!hasCache) {
+            if (manualAppend) {
+                mutableManualAppendState.value = LoadState.NotLoading(endOfPaginationReached = false)
+            }
             return InitializeAction.LAUNCH_INITIAL_REFRESH
+        }
+        if (manualAppend) {
+            val hasNext = database.pagingTimelineDao().getNextKey(pagingKey) != null
+            mutableManualAppendState.value = LoadState.NotLoading(endOfPaginationReached = !hasNext)
         }
 
         val shouldRefresh = refreshOnInitialize()
@@ -113,37 +133,91 @@ internal open class TimelineRemoteMediator(
             suppressInitialPrepend = false
             refreshSharedHomeOnPrepend = false
         }
-        return when {
-            retainHistory == null -> {
-                val home = retainedHome()
-                if (home != null && loadType == LoadType.PREPEND && refreshSharedHomeOnPrepend) {
-                    // Ordinary prepend sources use this boundary for their initial head refresh.
-                    when (val result = home.load(LoadType.REFRESH, state)) {
-                        is MediatorResult.Error -> {
-                            result
-                        }
+        if (manualAppend && loadType == LoadType.APPEND) {
+            // Timelines only fetch the next page when the user explicitly clicks "Load more".
+            // Returning endOfPaginationReached = true stops androidx Paging from triggering
+            // automatic APPEND requests on scroll or on PagingSource invalidation (doInitialLoad).
+            return MediatorResult.Success(endOfPaginationReached = true)
+        }
+        val result =
+            when {
+                retainHistory == null -> {
+                    val home = retainedHome()
+                    if (home != null && loadType == LoadType.PREPEND && refreshSharedHomeOnPrepend) {
+                        // Ordinary prepend sources use this boundary for their initial head refresh.
+                        when (val refreshResult = home.load(LoadType.REFRESH, state)) {
+                            is MediatorResult.Error -> {
+                                refreshResult
+                            }
 
-                        is MediatorResult.Success -> {
-                            refreshSharedHomeOnPrepend = false
-                            MediatorResult.Success(true)
+                            is MediatorResult.Success -> {
+                                refreshSharedHomeOnPrepend = false
+                                MediatorResult.Success(true)
+                            }
                         }
-                    }
-                } else {
-                    (home?.load(loadType, state) ?: super.doLoad(loadType, state)).also {
-                        if (loadType == LoadType.PREPEND && it is MediatorResult.Success) refreshSharedHomeOnPrepend = false
+                    } else {
+                        (home?.load(loadType, state) ?: super.doLoad(loadType, state)).also {
+                            if (loadType == LoadType.PREPEND && it is MediatorResult.Success) refreshSharedHomeOnPrepend = false
+                        }
                     }
                 }
-            }
 
-            loadType == LoadType.REFRESH && refreshSession != null -> {
-                refreshSession.mutex.withLock { loadHomePage(loadType, state.config.pageSize) }
-            }
+                loadType == LoadType.REFRESH && refreshSession != null -> {
+                    refreshSession.mutex.withLock { loadHomePage(loadType, state.config.pageSize) }
+                }
 
-            else -> {
-                loadHomePage(loadType, state.config.pageSize)
+                else -> {
+                    loadHomePage(loadType, state.config.pageSize)
+                }
+            }
+        if (manualAppend && loadType == LoadType.REFRESH && result is MediatorResult.Success) {
+            val hasNext = database.pagingTimelineDao().getNextKey(pagingKey) != null
+            if (mutableManualAppendState.value !is LoadState.Loading) {
+                mutableManualAppendState.value = LoadState.NotLoading(endOfPaginationReached = !hasNext)
+            }
+        }
+        return result
+    }
+
+    internal suspend fun loadMore(pageSize: Int) {
+        if (!manualAppend) return
+        manualAppendMutex.withLock {
+            val current = mutableManualAppendState.value
+            if (current is LoadState.Loading) return
+            if (current is LoadState.NotLoading && current.endOfPaginationReached) return
+            mutableManualAppendState.value = LoadState.Loading
+            try {
+                val result =
+                    withContext(PlatformDispatchers.IO) {
+                        doManualAppend(pageSize)
+                    }
+                mutableManualAppendState.value =
+                    when (result) {
+                        is MediatorResult.Error -> LoadState.Error(result.throwable)
+                        is MediatorResult.Success -> LoadState.NotLoading(endOfPaginationReached = result.endOfPaginationReached)
+                    }
+            } catch (e: CancellationException) {
+                mutableManualAppendState.value = LoadState.NotLoading(endOfPaginationReached = false)
+                throw e
+            } catch (e: Exception) {
+                onError(e)
+                DebugRepository.error(e)
+                mutableManualAppendState.value = LoadState.Error(e)
             }
         }
     }
+
+    private suspend fun doManualAppend(pageSize: Int): MediatorResult =
+        when {
+            retainHistory == null -> {
+                val home = retainedHome()
+                home?.doManualAppend(pageSize) ?: doLoadByPageSize(LoadType.APPEND, pageSize)
+            }
+
+            else -> {
+                loadHomePage(LoadType.APPEND, pageSize)
+            }
+        }
 
     private suspend fun loadHomePage(
         loadType: LoadType,

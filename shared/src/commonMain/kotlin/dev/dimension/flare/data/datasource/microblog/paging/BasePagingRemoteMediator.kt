@@ -39,6 +39,12 @@ internal abstract class BasePagingRemoteMediator<Key : Any, T : Any, R : Any>(
     override suspend fun doLoad(
         loadType: LoadType,
         state: PagingState<Key, T>,
+    ): MediatorResult = doLoadByPageSize(loadType, state.config.pageSize)
+
+    @OptIn(ExperimentalPagingApi::class)
+    protected suspend fun doLoadByPageSize(
+        loadType: LoadType,
+        pageSize: Int,
     ): MediatorResult {
         val request: PagingRequest =
             when (loadType) {
@@ -63,7 +69,7 @@ internal abstract class BasePagingRemoteMediator<Key : Any, T : Any, R : Any>(
 
         val result =
             load(
-                pageSize = state.config.pageSize,
+                pageSize = pageSize,
                 request = request,
             )
         database.connect {

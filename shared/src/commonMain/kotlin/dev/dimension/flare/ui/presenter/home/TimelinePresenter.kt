@@ -302,6 +302,7 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                                     settingsRepository.appSettings.first().refreshHomeTimelineOnLaunch
                                 }
                         },
+                        manualAppend = true,
                     )
                 }
             homeMediator.value = mediator
@@ -444,6 +445,15 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
         val contextLoadStates by remember {
             contextMediator.flatMapLatest { it?.loadStates ?: flowOf(null) }
         }.collectAsState(null)
+        val manualAppendState by remember {
+            homeMediator.flatMapLatest { mediator ->
+                if (mediator != null && mediator !is PostContextRemoteMediator) {
+                    mediator.manualAppendState
+                } else {
+                    flowOf(null)
+                }
+            }
+        }.collectAsState(null)
         LaunchedEffect(items) {
             contextMediator.collectLatest { mediator ->
                 mediator?.retryWhenReady(snapshotFlow { items.loadState.mediator }, items::retry)
@@ -478,14 +488,38 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
         DisposableEffect(reading) {
             onDispose { reading?.savePosition() }
         }
-        val retry =
-            remember(items) {
+        val loadMore: () -> Unit =
+            remember(scope) {
                 {
-                    val queued = contextMediator.value?.prepareRetry() == true
-                    if (!queued || items.loadState.source.hasError) items.retry()
+                    val mediator = homeMediator.value
+                    if (mediator != null && mediator !is PostContextRemoteMediator) {
+                        scope.launch {
+                            mediator.loadMore(offsetPagingConfig.pageSize)
+                        }
+                    }
                 }
             }
-        val listState = items.toPagingState(contextLoadStates, retry)
+        val retry: () -> Unit =
+            remember(items, scope) {
+                {
+                    val mediator = homeMediator.value
+                    if (mediator != null && mediator !is PostContextRemoteMediator && mediator.manualAppendState.value is LoadState.Error) {
+                        scope.launch {
+                            mediator.loadMore(offsetPagingConfig.pageSize)
+                        }
+                    } else {
+                        val queued = contextMediator.value?.prepareRetry() == true
+                        if (!queued || items.loadState.source.hasError) items.retry()
+                    }
+                }
+            }
+        val listState =
+            items.toPagingState(
+                contextLoadStates = contextLoadStates,
+                onRetry = retry,
+                manualAppendState = manualAppendState,
+                onLoadMore = if (manualAppendState != null) loadMore else null,
+            )
         return object : TimelineState {
             override val listState = listState
             override val reading =

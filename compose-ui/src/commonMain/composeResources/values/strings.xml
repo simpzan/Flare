@@ -92,6 +92,7 @@
     <string name="settings_notifications_subtitle">Customize how Flare notifies you</string>
 
     <string name="status_loadmore_end">No more posts</string>
+    <string name="status_loadmore_more">Load more posts</string>
     <string name="status_loadmore_error">Error loading more posts</string>
     <string name="status_loadmore_error_retry">Retry</string>
     <string name="status_empty">Nothing to see here</string>

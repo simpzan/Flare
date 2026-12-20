@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.File
@@ -34,6 +35,7 @@ import dev.dimension.flare.common.onSuccess
 import dev.dimension.flare.compose.ui.Res
 import dev.dimension.flare.compose.ui.status_empty
 import dev.dimension.flare.compose.ui.status_loadmore_end
+import dev.dimension.flare.compose.ui.status_loadmore_more
 import dev.dimension.flare.data.model.TimelineDisplayMode
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.component.ErrorContent
@@ -201,6 +203,35 @@ public fun <T : Any> LazyStaggeredGridScope.appendStateUI(success: PagingState.S
                 }
             }
         }
+        // Idle with a next page available: timelines load on request instead of while scrolling.
+        if (success.manualLoadMore && success.appendState is LoadState.NotLoading && !success.appendState.endOfPaginationReached) {
+            item(
+                span = StaggeredGridItemSpan.FullLine,
+            ) {
+                LoadMoreFooter(onLoadMore = { success.loadMore() })
+            }
+        }
+}
+
+@Composable
+private fun LoadMoreFooter(onLoadMore: () -> Unit) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Spacer(modifier = Modifier.height(8.dp))
+        PlatformText(
+            modifier =
+                Modifier
+                    .clip(CircleShape)
+                    .clickable(onClick = onLoadMore)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            text = stringResource(Res.string.status_loadmore_more),
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+    }
 }
 
 @Composable

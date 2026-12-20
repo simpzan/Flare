@@ -1,6 +1,7 @@
 package dev.dimension.flare.data.datasource.microblog.paging
 
 import androidx.paging.ExperimentalPagingApi
+import androidx.paging.LoadState
 import androidx.paging.LoadType
 import androidx.paging.PagingConfig
 import androidx.paging.PagingState
@@ -172,9 +173,118 @@ class TimelineRemoteMediatorAppendTest : RobolectricTest() {
             assertEquals(null, database.pagingTimelineDao().getNextKey("plugin:forum-continuation"))
         }
 
+    @Test
+    fun manualAppendBlocksAutomaticPagingAppendAndLoadsOnlyOnExplicitLoadMore() =
+        runTest {
+            val requests = mutableListOf<PagingRequest>()
+            val mediator =
+                mediator("featured-manual", manualAppend = true) { request ->
+                    requests += request
+                    when (request) {
+                        PagingRequest.Refresh -> PagingResult(listOf(post(0), post(1)), nextKey = "cursor-1")
+                        PagingRequest.Append("cursor-1") -> PagingResult(listOf(post(2), post(3)), nextKey = "cursor-2")
+                        PagingRequest.Append("cursor-2") -> PagingResult(listOf(post(4)), nextKey = null)
+                        else -> error("Unexpected request: $request")
+                    }
+                }
+
+            mediator.loadPage(LoadType.REFRESH)
+            assertEquals<LoadState>(LoadState.NotLoading(endOfPaginationReached = false), mediator.manualAppendState.value)
+
+            // Automatic APPEND from androidx Paging (scroll or PagingSource invalidation) must not hit network.
+            val autoAppend = assertIs<RemoteMediator.MediatorResult.Success>(mediator.load(LoadType.APPEND, state))
+            assertEquals(true, autoAppend.endOfPaginationReached)
+            assertEquals<List<PagingRequest>>(listOf(PagingRequest.Refresh), requests)
+            assertEquals(listOf(0, 1), postOrder("featured-manual"))
+
+            // Explicit loadMore fetches page 2.
+            mediator.loadMore(20)
+            assertEquals(listOf(PagingRequest.Refresh, PagingRequest.Append("cursor-1")), requests)
+            assertEquals(listOf(0, 1, 2, 3), postOrder("featured-manual"))
+            assertEquals<LoadState>(LoadState.NotLoading(endOfPaginationReached = false), mediator.manualAppendState.value)
+
+            // Explicit loadMore fetches final page.
+            mediator.loadMore(20)
+            assertEquals(
+                listOf(PagingRequest.Refresh, PagingRequest.Append("cursor-1"), PagingRequest.Append("cursor-2")),
+                requests,
+            )
+            assertEquals(listOf(0, 1, 2, 3, 4), postOrder("featured-manual"))
+            assertEquals<LoadState>(LoadState.NotLoading(endOfPaginationReached = true), mediator.manualAppendState.value)
+
+            // Further loadMore calls are no-ops once endOfPaginationReached is true.
+            mediator.loadMore(20)
+            assertEquals(3, requests.size)
+        }
+
+    @Test
+    fun manualAppendErrorCanBeRetriedWithLoadMore() =
+        runTest {
+            var failAppend = true
+            val requests = mutableListOf<PagingRequest>()
+            val mediator =
+                mediator("featured-manual-error", manualAppend = true) { request ->
+                    requests += request
+                    when (request) {
+                        PagingRequest.Refresh -> PagingResult(listOf(post(0)), nextKey = "cursor-1")
+                        PagingRequest.Append("cursor-1") -> {
+                            if (failAppend) {
+                                throw IllegalStateException("Network failed")
+                            }
+                            PagingResult(listOf(post(1)), nextKey = null)
+                        }
+                        else -> error("Unexpected request: $request")
+                    }
+                }
+
+            mediator.loadPage(LoadType.REFRESH)
+            mediator.loadMore(20)
+            assertIs<LoadState.Error>(mediator.manualAppendState.value)
+
+            failAppend = false
+            mediator.loadMore(20)
+            assertEquals<LoadState>(LoadState.NotLoading(endOfPaginationReached = true), mediator.manualAppendState.value)
+            assertEquals(listOf(0, 1), postOrder("featured-manual-error"))
+            assertEquals(
+                listOf(PagingRequest.Refresh, PagingRequest.Append("cursor-1"), PagingRequest.Append("cursor-1")),
+                requests,
+            )
+        }
+
+    @Test
+    fun manualAppendInitializeReflectsCachedNextKey() =
+        runTest {
+            val first =
+                mediator("featured-manual-init", manualAppend = true) {
+                    PagingResult(listOf(post(0)), nextKey = "cursor-1")
+                }
+            first.loadPage(LoadType.REFRESH)
+
+            val reopenedWithMore =
+                mediator("featured-manual-init", manualAppend = true) {
+                    error("Should not load on initialize")
+                }
+            reopenedWithMore.initialize()
+            assertEquals<LoadState>(LoadState.NotLoading(endOfPaginationReached = false), reopenedWithMore.manualAppendState.value)
+
+            val exhausted =
+                mediator("featured-manual-init-end", manualAppend = true) {
+                    PagingResult(listOf(post(0)), nextKey = null)
+                }
+            exhausted.loadPage(LoadType.REFRESH)
+
+            val reopenedAtEnd =
+                mediator("featured-manual-init-end", manualAppend = true) {
+                    error("Should not load on initialize")
+                }
+            reopenedAtEnd.initialize()
+            assertEquals<LoadState>(LoadState.NotLoading(endOfPaginationReached = true), reopenedAtEnd.manualAppendState.value)
+        }
+
     private fun mediator(
         pagingKey: String,
         collapseReplies: Boolean = true,
+        manualAppend: Boolean = false,
         response: (PagingRequest) -> PagingResult<UiTimelineV2>,
     ) = TimelineRemoteMediator(
         loader =
@@ -189,6 +299,7 @@ class TimelineRemoteMediatorAppendTest : RobolectricTest() {
             },
         database = database,
         allowLongText = false,
+        manualAppend = manualAppend,
     )
 
     private suspend fun TimelineRemoteMediator.loadPage(type: LoadType) {

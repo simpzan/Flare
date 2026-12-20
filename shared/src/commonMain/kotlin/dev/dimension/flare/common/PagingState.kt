@@ -47,6 +47,8 @@ public sealed class PagingState<T> {
         public abstract val itemCount: Int
         public abstract val isRefreshing: Boolean
         public abstract val appendState: LoadState
+        public open val manualLoadMore: Boolean
+            get() = false
 
         public abstract operator fun get(index: Int): T?
 
@@ -55,6 +57,9 @@ public sealed class PagingState<T> {
         public abstract suspend fun refreshSuspend()
 
         public abstract fun retry()
+
+        /** Requests the next page explicitly, independent of the automatic scroll-driven append. */
+        public abstract fun loadMore()
 
         public abstract fun itemKey(key: ((item: T) -> Any)? = null): (index: Int) -> Any
 
@@ -81,6 +86,9 @@ public sealed class PagingState<T> {
                 onRetry.invoke()
             }
 
+            // Static data has no next page to request.
+            override fun loadMore() = Unit
+
             override fun itemContentType(contentType: ((item: T) -> Any?)?): (index: Int) -> Any? =
                 { index -> contentType?.let { data.getOrNull(index)?.let(it) } }
 
@@ -95,6 +103,8 @@ public sealed class PagingState<T> {
             override val isRefreshing: Boolean,
             override val appendState: LoadState,
             private val onRetry: () -> Unit = data::retry,
+            override val manualLoadMore: Boolean = false,
+            private val onLoadMore: (() -> Unit)? = null,
         ) : Success<T>() {
             override val itemCount: Int
                 get() = items.size
@@ -119,6 +129,11 @@ public sealed class PagingState<T> {
 
             override fun retry() {
                 onRetry()
+            }
+
+            /** Requests the next page explicitly when manual pagination is active. */
+            override fun loadMore() {
+                onLoadMore?.invoke()
             }
 
             override fun itemKey(key: ((item: T) -> Any)?): (index: Int) -> Any {
@@ -244,17 +259,33 @@ public fun <T : Any> UiState<LazyPagingItems<T>>.toPagingState(): PagingState<T>
 public fun <T : Any> LazyPagingItems<T>.toPagingState(
     contextLoadStates: LoadStates? = null,
     onRetry: () -> Unit = this::retry,
+    manualAppendState: LoadState? = null,
+    onLoadMore: (() -> Unit)? = null,
 ): PagingState<T> {
     val snapshot = snapshot()
     if (itemCount > 0) {
+        val sourceAppend = loadState.source.append
+        val useManualAppend =
+            manualAppendState != null &&
+                sourceAppend is LoadState.NotLoading &&
+                sourceAppend.endOfPaginationReached
+        val effectiveAppendState =
+            when {
+                contextLoadStates != null -> contextLoadStates.contextFooterState()
+                useManualAppend -> manualAppendState
+                manualAppendState != null -> sourceAppend
+                else -> loadState.append
+            }
         return PagingState.Success.PagingSuccess(
             data = this,
             // LazyPagingItems is reused across updates. Include the presented items and
             // refresh state so equal load states cannot hide changes from UI consumers.
             items = itemSnapshotList,
             isRefreshing = isRefreshing,
-            appendState = contextLoadStates?.contextFooterState() ?: loadState.append,
+            appendState = effectiveAppendState,
             onRetry = onRetry,
+            manualLoadMore = useManualAppend && onLoadMore != null,
+            onLoadMore = onLoadMore,
         )
     } else if (snapshot.initialErrorOrNull() != null) {
         return PagingState.Error(
