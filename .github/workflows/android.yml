@@ -19,22 +19,6 @@ on:
           # - web
           - fdroid
           - google-play
-  push:
-    branches:
-      - master
-      - release
-      - develop
-    tags:
-      - "**"
-      - "!plugin-sdk-v*"
-    paths-ignore:
-      - "**.md"
-      - "**.yml"
-  pull_request:
-    branches:
-      - master
-      - release
-      - develop
 
 permissions:
   contents: read
