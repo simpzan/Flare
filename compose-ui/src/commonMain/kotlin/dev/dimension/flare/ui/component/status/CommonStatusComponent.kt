@@ -410,6 +410,17 @@ public fun CommonStatusComponent(
                         poll = item.poll,
                         maxLines = maxLines,
                         showExpandButton = showExpandButton,
+                        onExpandClick = {
+                            if (isClickable) {
+                                item.onClicked.invoke(
+                                    ClickContext(
+                                        launcher = { url ->
+                                            uriHandler.openUri(url)
+                                        },
+                                    ),
+                                )
+                            }
+                        },
                         translationDisplayed = item.translationDisplayState == TranslationDisplayState.Translated,
                         topSpacing = if ((showAsFullWidth || isQuote) && (item.user != null || item.replyToHandle != null)) 2.dp else 0.dp,
                     )
@@ -1331,6 +1342,7 @@ private fun StatusContentComponent(
     poll: UiPoll?,
     maxLines: Int?,
     showExpandButton: Boolean,
+    onExpandClick: () -> Unit = {},
     translationDisplayed: Boolean,
     topSpacing: Dp = 0.dp,
     modifier: Modifier = Modifier,
@@ -1439,9 +1451,7 @@ private fun StatusContentComponent(
                 if (visibleContent.any { !it.isEmpty }) {
                     if (overflowingTextIndexes.isNotEmpty() && showExpandButton) {
                         PlatformTextButton(
-                            onClick = {
-                                expanded = true
-                            },
+                            onClick = onExpandClick,
                         ) {
                             PlatformText(
                                 stringResource(Res.string.post_show_full_text),
